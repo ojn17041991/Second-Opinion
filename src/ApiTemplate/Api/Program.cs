@@ -1,5 +1,6 @@
 using Azure.Core;
 using Azure.Identity;
+using Exceptions.Extensions;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
 using Scalar.AspNetCore;
@@ -36,12 +37,15 @@ builder.Services
         )
     );
 
+builder.Services.AddExceptionHandling();
 builder.Services.AddOpenApi();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddMessagingHttp();
 builder.Services.AddSecrets(builder.Configuration, credential);
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
