@@ -15,6 +15,7 @@ public class TryHandleAsyncTests
     public async Task TryHandleAsync_BadRequestException_ReturnsBadRequestProblemDetails()
     {
         // Arrange
+        const string message = "A required value was missing.";
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMetrics();
@@ -24,7 +25,7 @@ public class TryHandleAsyncTests
         using var provider = services.BuildServiceProvider();
         var app = new ApplicationBuilder(provider);
         app.UseExceptionHandler();
-        app.Run(_ => throw new BadRequestException("Sensitive exception details"));
+        app.Run(_ => throw new BadRequestException(message));
 
         using var responseBody = new MemoryStream();
         var context = new DefaultHttpContext { RequestServices = provider };
@@ -41,7 +42,7 @@ public class TryHandleAsyncTests
         using var body = await JsonDocument.ParseAsync(responseBody);
         Assert.Equal(StatusCodes.Status400BadRequest, body.RootElement.GetProperty("status").GetInt32());
         Assert.Equal("Bad Request", body.RootElement.GetProperty("title").GetString());
-        Assert.DoesNotContain("Sensitive exception details", body.RootElement.ToString());
+        Assert.Equal(message, body.RootElement.GetProperty("detail").GetString());
     }
 
     [Fact]

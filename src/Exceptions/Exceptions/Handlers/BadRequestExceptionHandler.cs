@@ -1,12 +1,27 @@
-using Exceptions.Abstractions;
 using Exceptions.Exceptions;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 
 namespace Exceptions.Handlers;
 
-public sealed class BadRequestExceptionHandler : BaseExceptionHandler
+public sealed class BadRequestExceptionHandler : IExceptionHandler
 {
-    protected override string Title => "Bad Request";
-    protected override Type ExceptionType => typeof(BadRequestException);
-    protected override int ResponseCode => StatusCodes.Status400BadRequest;
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        if (exception is not BadRequestException)
+        {
+            return false;
+        }
+
+        await Results.Problem(
+            statusCode: StatusCodes.Status400BadRequest,
+            title: "Bad Request",
+            detail: exception.Message
+        ).ExecuteAsync(httpContext);
+
+        return true;
+    }
 }
