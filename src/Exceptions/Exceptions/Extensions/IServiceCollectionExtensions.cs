@@ -1,3 +1,4 @@
+using Exceptions.Handlers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Exceptions.Extensions;
@@ -8,11 +9,12 @@ namespace Exceptions.Extensions;
 public static class IServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers Problem Details for the exception-handling middleware.
+    /// Registers exception handlers and Problem Details for the exception-handling middleware.
     /// The application must also call UseExceptionHandler in its HTTP pipeline.
     /// </summary>
     public static IServiceCollection AddExceptionHandling(this IServiceCollection services)
     {
+        services.AddExceptionHandler<BadRequestExceptionHandler>();
         services.AddProblemDetails();
 
         return services;
