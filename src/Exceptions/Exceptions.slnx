@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/shared/" />
+  <Folder Name="/src/">
+    <Project Path="Exceptions/Exceptions.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="Exceptions.UnitTests/Exceptions.UnitTests.csproj" />
+  </Folder>
+</Solution>
