@@ -1,9 +1,14 @@
 {
-    "services":  [
-                     {
-                         "name":  "Gateway",
-                         "type":  "api",
-                         "externalIngress":  true
-                     }
-                 ]
+  "services": [
+    {
+      "name": "Gateway",
+      "type": "api",
+      "externalIngress": true
+    },
+    {
+      "name": "Ai",
+      "type": "api",
+      "externalIngress": false
+    }
+  ]
 }
