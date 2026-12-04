@@ -27,10 +27,10 @@ else
 }
 
 builder.Services.AddHostedService<Worker.Worker>();
-builder.Services.AddWorkerServiceBus(builder.Configuration);
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddMessagingHttp();
 builder.Services.AddSecrets(builder.Configuration, credential);
+builder.Services.AddWorkerServiceBus(builder.Configuration);
 
 var host = builder.Build();
 host.Run();
