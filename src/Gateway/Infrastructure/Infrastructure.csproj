@@ -1,16 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Contracts\Contracts\Contracts.csproj" />
-    <ProjectReference Include="..\..\Messaging\Messaging\Messaging.csproj" />
-    <ProjectReference Include="..\Application\Application.csproj" />
+    <PackageReference Include="Azure.Identity" Version="*" />
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="*" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Azure.Identity" Version="*" />
-    <PackageReference Include="Azure.Messaging.ServiceBus" Version="*" />
-    <PackageReference Include="Microsoft.Extensions.Azure" Version="*" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+    <ProjectReference Include="..\..\Contracts\Contracts\Contracts.csproj" />
+    <ProjectReference Include="..\..\Messaging\Messaging\Messaging.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

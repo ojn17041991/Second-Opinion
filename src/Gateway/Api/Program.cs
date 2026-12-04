@@ -1,8 +1,9 @@
 using Azure.Core;
 using Azure.Identity;
+using Exceptions.Extensions;
 using Infrastructure.Ai.Abstractions;
-using Infrastructure.Ai.Extensions;
 using Infrastructure.Ai.Implementations;
+using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
 using Scalar.AspNetCore;
 using Secrets.KeyVault.Extensions;
@@ -38,13 +39,17 @@ builder.Services
         )
     );
 
-builder.Services.AddScoped<IAiRequestPublisher, AiRequestPublisher>();
-builder.Services.AddMessaging(builder.Configuration, credential);
-builder.Services.AddGatewayServiceBus(builder.Configuration);
+builder.Services.AddExceptionHandling();
+builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
+builder.Services.AddMessagingHttp();
 builder.Services.AddOpenApi();
 builder.Services.AddSecrets(builder.Configuration, credential);
 
+builder.Services.AddScoped<IAiRequestPublisher, AiRequestPublisher>();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
