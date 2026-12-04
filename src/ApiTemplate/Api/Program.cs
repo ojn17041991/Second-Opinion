@@ -38,9 +38,9 @@ builder.Services
     );
 
 builder.Services.AddExceptionHandling();
-builder.Services.AddOpenApi();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddMessagingHttp();
+builder.Services.AddOpenApi();
 builder.Services.AddSecrets(builder.Configuration, credential);
 
 var app = builder.Build();
