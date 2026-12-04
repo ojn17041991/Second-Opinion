@@ -1,53 +1,139 @@
-param(
-    [Parameter(Mandatory)]
-    [ValidatePattern('^[A-Za-z][A-Za-z0-9]*$')]
-    [string]$Name
-)
+$ServiceTypes = @{
+    worker = @{ Template = 'WorkerTemplate'; ExternalIngress = $false }
+    api    = @{ Template = 'ApiTemplate'; ExternalIngress = $true }
+}
 
-$TemplateName = 'WorkerTemplate'
+$NamePattern = '^[A-Za-z][A-Za-z0-9]*$'
 $RepoRootLocation = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$WorkerTemplateLocation = Join-Path $RepoRootLocation "src/$TemplateName"
-$NewWorkerLocation = Join-Path $RepoRootLocation "src/$Name"
+$ServicesFile = Join-Path $RepoRootLocation 'pipelines\cicd\services.json'
 
-# Ensure the template exists before proceeding.
-if (-not (Test-Path $WorkerTemplateLocation)) {
-    Write-Host "$TemplateName is missing." -ForegroundColor Red
-    return
-}
-
-# Stop before doing anything if the service already exists.
-if (Test-Path $NewWorkerLocation) {
-    Write-Host "$Name worker already exists." -ForegroundColor Red
-    return
-}
-
-# Copy the template, skipping build output.
-Get-ChildItem $WorkerTemplateLocation -Recurse -File -Force |
-Where-Object { $_.FullName.Substring($WorkerTemplateLocation.Length) -notmatch '[\\/](bin|obj|\.vs)([\\/]|$)' } |
-ForEach-Object {
-    $relative = $_.FullName.Substring($WorkerTemplateLocation.Length).TrimStart('\', '/')
-    $destination = Join-Path $NewWorkerLocation $relative
-    New-Item -ItemType Directory -Path (Split-Path $destination) -Force | Out-Null
-    Copy-Item $_.FullName $destination
-}
-
-# Replace the template name inside text files.
-$Encoding = New-Object System.Text.UTF8Encoding($false)
-Get-ChildItem $NewWorkerLocation -Recurse -File -Force |
-    Where-Object { $_.Extension -in '.cs', '.csproj', '.slnx', '.sln', '.json', '.md', '.props', '.targets', '.config' } |
-    ForEach-Object {
-        $content = [System.IO.File]::ReadAllText($_.FullName)
-        $updated = $content.Replace($TemplateName, $Name)
-        if ($updated -cne $content) {
-            [System.IO.File]::WriteAllText($_.FullName, $updated, $Encoding)
+function Read-ServiceType {
+    do {
+        $type = (Read-Host 'Service type (Worker or API)').Trim().ToLowerInvariant()
+        if (-not $ServiceTypes.ContainsKey($type)) {
+            Write-Host "Invalid type '$type'. Enter Worker or API." -ForegroundColor Red
         }
+    } until ($ServiceTypes.ContainsKey($type))
+
+    return $type
+}
+
+function Read-ServiceName {
+    do {
+        $name = (Read-Host 'Service name').Trim()
+        $isValid = $name -match $NamePattern
+        if (-not $isValid) {
+            Write-Host "Invalid name '$name'. Use letters and digits, starting with a letter." -ForegroundColor Red
+        }
+    } until ($isValid)
+
+    return $name
+}
+
+function Get-ServicesConfig {
+    return Get-Content $ServicesFile -Raw | ConvertFrom-Json
+}
+
+function Test-ServiceNameTaken {
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)]$Services
+    )
+
+    $folderExists = Test-Path (Join-Path $RepoRootLocation "src\$Name")
+    $entryExists = @($Services.services | Where-Object { $_.name -ieq $Name }).Count -gt 0
+
+    return $folderExists -or $entryExists
+}
+
+function Copy-TemplateFiles {
+    param(
+        [Parameter(Mandatory)][string]$TemplateLocation,
+        [Parameter(Mandatory)][string]$DestinationLocation
+    )
+
+    Get-ChildItem $TemplateLocation -Recurse -File -Force |
+    Where-Object { $_.FullName.Substring($TemplateLocation.Length) -notmatch '[\\/](bin|obj|\.vs)([\\/]|$)' } |
+    ForEach-Object {
+        $relative = $_.FullName.Substring($TemplateLocation.Length).TrimStart('\', '/')
+        $destination = Join-Path $DestinationLocation $relative
+        New-Item -ItemType Directory -Path (Split-Path $destination) -Force | Out-Null
+        Copy-Item $_.FullName $destination
     }
+}
 
-# Rename files and folders containing the template name, deepest first.
-Get-ChildItem $NewWorkerLocation -Recurse -Force |
-    Where-Object { $_.Name.Contains($TemplateName) } |
-    Sort-Object { $_.FullName.Length } -Descending |
-    ForEach-Object { Rename-Item $_.FullName $_.Name.Replace($TemplateName, $Name) }
+function Update-TemplateContent {
+    param(
+        [Parameter(Mandatory)][string]$Location,
+        [Parameter(Mandatory)][string]$TemplateName,
+        [Parameter(Mandatory)][string]$Name
+    )
 
-# Inform the user that the worker has been created successfully.
-Write-Host "Created $Name worker." -ForegroundColor Green
+    $encoding = New-Object System.Text.UTF8Encoding($false)
+    Get-ChildItem $Location -Recurse -File -Force |
+        Where-Object { $_.Extension -in '.cs', '.csproj', '.slnx', '.sln', '.json', '.md', '.props', '.targets', '.config' } |
+        ForEach-Object {
+            $content = [System.IO.File]::ReadAllText($_.FullName)
+            $updated = $content.Replace($TemplateName, $Name)
+            if ($updated -cne $content) {
+                [System.IO.File]::WriteAllText($_.FullName, $updated, $encoding)
+            }
+        }
+}
+
+function Rename-TemplateItems {
+    param(
+        [Parameter(Mandatory)][string]$Location,
+        [Parameter(Mandatory)][string]$TemplateName,
+        [Parameter(Mandatory)][string]$Name
+    )
+
+    # Deepest first so parent folders are renamed after their children.
+    Get-ChildItem $Location -Recurse -Force |
+        Where-Object { $_.Name.Contains($TemplateName) } |
+        Sort-Object { $_.FullName.Length } -Descending |
+        ForEach-Object { Rename-Item $_.FullName $_.Name.Replace($TemplateName, $Name) }
+}
+
+function Add-ServiceEntry {
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][string]$Type,
+        [Parameter(Mandatory)]$Services
+    )
+
+    $encoding = New-Object System.Text.UTF8Encoding($false)
+    $Services.services = @($Services.services) + [pscustomobject]@{
+        name            = $Name
+        type            = $Type
+        externalIngress = $ServiceTypes[$Type].ExternalIngress
+    }
+    [System.IO.File]::WriteAllText($ServicesFile, ($Services | ConvertTo-Json -Depth 10), $encoding)
+}
+
+$type = Read-ServiceType
+$templateName = $ServiceTypes[$type].Template
+$templateLocation = Join-Path $RepoRootLocation "src\$templateName"
+
+if (-not (Test-Path $templateLocation)) {
+    Write-Host "$templateName is missing." -ForegroundColor Red
+    return
+}
+
+$name = Read-ServiceName
+$services = Get-ServicesConfig
+
+if (Test-ServiceNameTaken -Name $name -Services $services) {
+    Write-Host "$name already exists." -ForegroundColor Red
+    return
+}
+
+$serviceLocation = Join-Path $RepoRootLocation "src\$name"
+
+Copy-TemplateFiles -TemplateLocation $templateLocation -DestinationLocation $serviceLocation
+Update-TemplateContent -Location $serviceLocation -TemplateName $templateName -Name $name
+Rename-TemplateItems -Location $serviceLocation -TemplateName $templateName -Name $name
+Add-ServiceEntry -Name $name -Type $type -Services $services
+
+Write-Host "Created $name $type service." -ForegroundColor Green
+
