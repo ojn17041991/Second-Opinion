@@ -2,6 +2,7 @@ using Azure.Core;
 using Azure.Identity;
 using Exceptions.Extensions;
 using Infrastructure.Ai.Abstractions;
+using Infrastructure.Ai.Extensions;
 using Infrastructure.Ai.Implementations;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
@@ -40,12 +41,13 @@ builder.Services
     );
 
 builder.Services.AddExceptionHandling();
+builder.Services.AddGatewayAiHttp(builder.Configuration);
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddMessagingHttp();
 builder.Services.AddOpenApi();
 builder.Services.AddSecrets(builder.Configuration, credential);
 
-builder.Services.AddScoped<IAiRequestPublisher, AiRequestPublisher>();
+builder.Services.AddScoped<IAiHttpSender, AiHttpSender>();
 
 var app = builder.Build();
 

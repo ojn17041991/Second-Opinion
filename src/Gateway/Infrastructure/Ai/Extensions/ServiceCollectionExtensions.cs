@@ -7,16 +7,16 @@ namespace Infrastructure.Ai.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddGatewayServiceBus(
+    public static IServiceCollection AddGatewayAiHttp(
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var section = configuration.GetSection(ServiceBusOptions.SectionName);
+        var section = configuration.GetSection(AiHttpOptions.SectionName);
         section.ValidateConfigurationSection();
-        section.ValidateConfigurationProperties<ServiceBusOptions>();
+        section.ValidateConfigurationProperties<AiHttpOptions>();
 
         services
-            .AddOptions<ServiceBusOptions>()
+            .AddOptions<AiHttpOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();
 

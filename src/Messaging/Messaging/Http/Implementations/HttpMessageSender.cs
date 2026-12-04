@@ -56,7 +56,6 @@ public class HttpMessageSender(IHttpClientFactory httpClientFactory) : IHttpMess
             Content = content
         };
 
-
         var client = httpClientFactory.CreateClient();
         var response = await client.SendAsync(request, cancellationToken);
 

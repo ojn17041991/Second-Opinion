@@ -6,14 +6,14 @@ namespace Gateway.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AiController(IAiRequestPublisher aiRequestPublisher) : ControllerBase
+    public class AiController(IAiHttpSender aiHttpSender) : ControllerBase
     {
         [HttpPost("prompt")]
         public async Task<IActionResult> PostPrompt([FromBody] PromptRequest request)
         {
-            await aiRequestPublisher.PublishAsync(request);
+            var response = await aiHttpSender.SendPromptAsync(request);
 
-            return Ok();
+            return Ok(response);
         }
     }
 }
