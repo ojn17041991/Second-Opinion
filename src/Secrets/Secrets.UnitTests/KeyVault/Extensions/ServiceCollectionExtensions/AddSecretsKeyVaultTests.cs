@@ -9,7 +9,7 @@ using Secrets.KeyVault.Options;
 
 namespace Infrastructure.UnitTests.Extensions;
 
-public class AddKeyVaultSecretsTests
+public class AddSecretsKeyVaultTests
 {
     private readonly Mock<TokenCredential> _mockCredential = new();
 
@@ -27,7 +27,7 @@ public class AddKeyVaultSecretsTests
     }
 
     [Fact]
-    public void AddKeyVaultSecrets_WithValidConfiguration_BindsOptionsSuccessfully()
+    public void AddSecretsKeyVault_WithValidConfiguration_BindsOptionsSuccessfully()
     {
         // Arrange
         var services = new ServiceCollection();
@@ -38,7 +38,7 @@ public class AddKeyVaultSecretsTests
         });
 
         // Act
-        var result = services.AddSecrets(configuration.Object, _mockCredential.Object);
+        var result = services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
 
         // Assert
         Assert.Same(services, result);
@@ -49,7 +49,7 @@ public class AddKeyVaultSecretsTests
     }
 
     [Fact]
-    public void AddKeyVaultSecrets_AllowsMethodChaining()
+    public void AddSecretsKeyVault_AllowsMethodChaining()
     {
         // Arrange
         var services = new ServiceCollection();
@@ -60,7 +60,7 @@ public class AddKeyVaultSecretsTests
 
         // Act
         var result = services
-            .AddSecrets(configuration.Object, _mockCredential.Object)
+            .AddSecretsKeyVault(configuration.Object, _mockCredential.Object)
             .AddSingleton<IConfiguration>(configuration.Object);
 
         // Assert

@@ -8,7 +8,7 @@ namespace Secrets.KeyVault.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddSecrets(
+    public static IServiceCollection AddSecretsKeyVault(
         this IServiceCollection services,
         IConfigurationManager configuration,
         TokenCredential credential)

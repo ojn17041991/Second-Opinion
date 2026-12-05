@@ -29,7 +29,7 @@ else
 builder.Services.AddHostedService<Worker.Worker>();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
-builder.Services.AddSecrets(builder.Configuration, credential);
+builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 builder.Services.AddWorkerServiceBus(builder.Configuration);
 
 var host = builder.Build();
