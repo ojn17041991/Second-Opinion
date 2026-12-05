@@ -29,7 +29,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddGptAgent(
+    public static IServiceCollection AddAiGptAgent(
         this IServiceCollection services,
         IConfiguration configuration)
     {
