@@ -1,4 +1,5 @@
 using Configuration.Extensions;
+using Contracts.Ai.Enums;
 using Infrastructure.Abstractions;
 using Infrastructure.Implementations;
 using Infrastructure.Options;
@@ -29,7 +30,7 @@ public static class ServiceCollectionExtensions
             var options = serviceProvider.GetRequiredService<IOptions<GptOptions>>().Value;
             return new ChatClient(options.Model, options.ApiKey);
         });
-        services.AddSingleton<IAiAgent, GptAgent>();
+        services.AddKeyedScoped<IAiAgent, GptAgent>(AiModel.Gpt);
 
         return services;
     }

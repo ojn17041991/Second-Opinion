@@ -1,7 +1,9 @@
 using Azure.Core;
 using Azure.Identity;
 using Exceptions.Extensions;
+using Infrastructure.Abstractions;
 using Infrastructure.Extensions;
+using Infrastructure.Implementations;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
 using Scalar.AspNetCore;
@@ -44,6 +46,7 @@ builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddOpenApi();
 builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 
+builder.Services.AddScoped<IAiAgentFactory, AiAgentFactory>();
 builder.Services.AddGptAgent(builder.Configuration);
 
 var app = builder.Build();
