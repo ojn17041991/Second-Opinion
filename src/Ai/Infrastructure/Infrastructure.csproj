@@ -3,6 +3,7 @@
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="*" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="*" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.13" />
     <PackageReference Include="OpenAI" Version="2.10.0" />
   </ItemGroup>
 

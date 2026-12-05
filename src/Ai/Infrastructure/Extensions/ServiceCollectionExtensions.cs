@@ -12,6 +12,23 @@ namespace Infrastructure.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    public static IServiceCollection AddAiAgentOptions(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var section = configuration.GetSection(AiAgentOptions.SectionName);
+        section.ValidateConfigurationSection();
+        section.ValidateConfigurationProperties<AiAgentOptions>();
+
+        services
+            .AddOptions<AiAgentOptions>()
+            .Configure(section.Bind)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        return services;
+    }
+
     public static IServiceCollection AddGptAgent(
         this IServiceCollection services,
         IConfiguration configuration)
