@@ -1,9 +1,4 @@
-﻿using Contracts.Ai.Enums;
-
-namespace Contracts.Ai
+﻿namespace Contracts.Ai
 {
-    public record PromptResponse
-    {
-        public IDictionary<AiModel, string> Responses { get; init; } = new Dictionary<AiModel, string>();
-    }
+    public sealed record PromptResponse(IReadOnlyCollection<AgentResponse> Responses);
 }
