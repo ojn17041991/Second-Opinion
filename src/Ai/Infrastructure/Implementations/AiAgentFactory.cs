@@ -9,7 +9,7 @@ public class AiAgentFactory(IServiceProvider serviceProvider) : IAiAgentFactory
     public IReadOnlyCollection<IAiAgent> CreateAgents(PromptRequest request)
     {
         return request.Models.Select(model =>
-            serviceProvider.GetKeyedService<IAiAgent>(model)
+            serviceProvider.GetRequiredKeyedService<IAiAgent>(model)
         ).ToArray();
     }
 }
