@@ -1,6 +1,6 @@
 using Contracts.Ai.Enums;
 
-namespace Application.Abstractions;
+namespace Infrastructure.Abstractions;
 
 /// <summary>
 /// Prompts a single AI model and returns its text response.
@@ -16,7 +16,6 @@ public interface IAiAgent
     /// Sends the prompt to the model and returns its response.
     /// </summary>
     /// <param name="prompt">The prompt to send.</param>
-    /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>The model's text response.</returns>
-    Task<string> PromptAsync(string prompt, CancellationToken cancellationToken = default);
+    Task<string> PromptAsync(string prompt);
 }

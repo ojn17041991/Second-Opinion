@@ -1,6 +1,7 @@
 using Azure.Core;
 using Azure.Identity;
 using Exceptions.Extensions;
+using Infrastructure.Extensions;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
 using Scalar.AspNetCore;
@@ -38,10 +39,12 @@ builder.Services
     );
 
 builder.Services.AddExceptionHandling();
-builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddMessagingHttp();
+builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddOpenApi();
 builder.Services.AddSecrets(builder.Configuration, credential);
+
+builder.Services.AddGptAgent(builder.Configuration);
 
 var app = builder.Build();
 

@@ -1,0 +1,36 @@
+using Configuration.Extensions;
+using Infrastructure.Abstractions;
+using Infrastructure.Implementations;
+using Infrastructure.Options;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using OpenAI.Chat;
+
+namespace Infrastructure.Extensions;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddGptAgent(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var section = configuration.GetSection(GptOptions.SectionName);
+        section.ValidateConfigurationSection();
+        section.ValidateConfigurationProperties<GptOptions>();
+
+        services
+            .AddOptions<GptOptions>()
+            .Configure(section.Bind)
+            .ValidateOnStart();
+
+        services.AddSingleton(serviceProvider =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<GptOptions>>().Value;
+            return new ChatClient(options.Model, options.ApiKey);
+        });
+        services.AddSingleton<IAiAgent, GptAgent>();
+
+        return services;
+    }
+}
