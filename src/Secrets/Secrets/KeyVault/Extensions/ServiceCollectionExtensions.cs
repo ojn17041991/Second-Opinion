@@ -10,12 +10,14 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddSecrets(
         this IServiceCollection services,
-        IConfiguration configuration,
+        IConfigurationManager configuration,
         TokenCredential credential)
     {
         var section = configuration.GetSection(KeyVaultOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<KeyVaultOptions>();
+
+        configuration.AddAzureKeyVault(new Uri(section[nameof(KeyVaultOptions.Url)]!), credential);
 
         services
             .AddOptions<KeyVaultOptions>()

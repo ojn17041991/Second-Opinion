@@ -1,4 +1,5 @@
 using Azure.Core;
+using Azure.Extensions.AspNetCore.Configuration.Secrets;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -12,11 +13,17 @@ public class AddKeyVaultSecretsTests
 {
     private readonly Mock<TokenCredential> _mockCredential = new();
 
-    private IConfigurationRoot CreateConfiguration(Dictionary<string, string?> values)
+    private Mock<IConfigurationManager> CreateConfiguration(Dictionary<string, string?> values)
     {
-        return new ConfigurationBuilder()
+        var root = new ConfigurationBuilder()
             .AddInMemoryCollection(values)
             .Build();
+        var configuration = new Mock<IConfigurationManager>();
+        configuration.Setup(c => c.GetSection(KeyVaultOptions.SectionName))
+            .Returns(root.GetSection(KeyVaultOptions.SectionName));
+        configuration.Setup(c => c.Add(It.IsAny<IConfigurationSource>()))
+            .Returns(configuration.Object);
+        return configuration;
     }
 
     [Fact]
@@ -31,10 +38,11 @@ public class AddKeyVaultSecretsTests
         });
 
         // Act
-        var result = services.AddKeyVaultSecrets(configuration, _mockCredential.Object);
+        var result = services.AddSecrets(configuration.Object, _mockCredential.Object);
 
         // Assert
         Assert.Same(services, result);
+        configuration.Verify(c => c.Add(It.IsAny<AzureKeyVaultConfigurationSource>()), Times.Once);
         var provider = services.BuildServiceProvider();
         var options = provider.GetRequiredService<IOptions<KeyVaultOptions>>();
         Assert.Equal(expectedUrl, options.Value.Url);
@@ -52,8 +60,8 @@ public class AddKeyVaultSecretsTests
 
         // Act
         var result = services
-            .AddKeyVaultSecrets(configuration, _mockCredential.Object)
-            .AddSingleton<IConfiguration>(configuration);
+            .AddSecrets(configuration.Object, _mockCredential.Object)
+            .AddSingleton<IConfiguration>(configuration.Object);
 
         // Assert
         Assert.Same(services, result);
