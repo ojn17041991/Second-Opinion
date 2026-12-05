@@ -42,8 +42,8 @@ builder.Services
 
 builder.Services.AddExceptionHandling();
 builder.Services.AddGatewayAiHttp(builder.Configuration);
-builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddMessagingHttp();
+builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddOpenApi();
 builder.Services.AddSecrets(builder.Configuration, credential);
 

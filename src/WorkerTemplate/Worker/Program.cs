@@ -27,8 +27,8 @@ else
 }
 
 builder.Services.AddHostedService<Worker.Worker>();
-builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddMessagingHttp();
+builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddSecrets(builder.Configuration, credential);
 builder.Services.AddWorkerServiceBus(builder.Configuration);
 
