@@ -10,6 +10,6 @@ public class AiAgentFactory(IServiceProvider serviceProvider) : IAiAgentFactory
     {
         return request.Models.Select(model =>
             serviceProvider.GetKeyedService<IAiAgent>(model)
-            .ToArray();
+        ).ToArray();
     }
 }
