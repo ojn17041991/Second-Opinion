@@ -40,15 +40,16 @@ builder.Services
         )
     );
 
+builder.Services.AddAiAgentOptions(builder.Configuration);
 builder.Services.AddExceptionHandling();
+builder.Services.AddGptAgent(builder.Configuration);
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddOpenApi();
 builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 
-builder.Services.AddAiAgentOptions(builder.Configuration);
 builder.Services.AddScoped<IAiAgentFactory, AiAgentFactory>();
-builder.Services.AddGptAgent(builder.Configuration);
+builder.Services.AddScoped<IAiPromptOrchestrator, AiPromptOrchestrator>();
 
 var app = builder.Build();
 

@@ -1,16 +1,17 @@
 ﻿using Contracts.Ai;
+using Infrastructure.Abstractions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PromptController : ControllerBase
+    public class PromptController(IAiPromptOrchestrator orchestrator) : ControllerBase
     {
         [HttpPost]
-        public IActionResult PostPrompt([FromBody] PromptRequest request)
+        public async Task<IActionResult> PostPrompt([FromBody] PromptRequest request)
         {
-            return Problem(statusCode: StatusCodes.Status501NotImplemented, detail: "Prompt handling is not yet implemented.");
+            return Ok(await orchestrator.PromptAsync(request));
         }
     }
 }
