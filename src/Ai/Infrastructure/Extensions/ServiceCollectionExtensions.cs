@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using OpenAI.Chat;
+using System.Text.Json;
 
 namespace Infrastructure.Extensions;
 
@@ -71,6 +72,7 @@ public static class ServiceCollectionExtensions
             client.BaseAddress = new Uri(options.BaseUrl);
         });
         services.AddKeyedScoped<IAiAgent, GeminiAgent>(AiModel.Gemini);
+        services.AddScoped<IAiResponseParser<JsonDocument>, GeminiAiResponseParser>();
 
         return services;
     }
