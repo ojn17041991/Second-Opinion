@@ -1,4 +1,5 @@
 using Contracts.Ai;
+using Exceptions.Exceptions;
 using Infrastructure.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,7 +10,8 @@ public class AiAgentFactory(IServiceProvider serviceProvider) : IAiAgentFactory
     public IReadOnlyCollection<IAiAgent> CreateAgents(PromptRequest request)
     {
         return request.Models.Select(model =>
-            serviceProvider.GetRequiredKeyedService<IAiAgent>(model)
+            serviceProvider.GetKeyedService<IAiAgent>(model)
+                ?? throw new BadRequestException("One or more selected AI models are not supported.")
         ).ToArray();
     }
 }
