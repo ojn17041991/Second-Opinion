@@ -51,4 +51,27 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    public static IServiceCollection AddAiGeminiAgent(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var section = configuration.GetSection(GeminiOptions.SectionName);
+        section.ValidateConfigurationSection();
+        section.ValidateConfigurationProperties<GeminiOptions>();
+
+        services
+            .AddOptions<GeminiOptions>()
+            .Configure(section.Bind)
+            .ValidateOnStart();
+
+        services.AddHttpClient(nameof(GeminiAgent), (serviceProvider, client) =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<GeminiOptions>>().Value;
+            client.BaseAddress = new Uri(options.BaseUrl);
+        });
+        services.AddKeyedScoped<IAiAgent, GeminiAgent>(AiModel.Gemini);
+
+        return services;
+    }
 }
