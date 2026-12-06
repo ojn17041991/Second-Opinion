@@ -7,7 +7,7 @@ namespace Infrastructure.Implementations;
 
 public class AiAgentFactory(IServiceProvider serviceProvider) : IAiAgentFactory
 {
-    public IReadOnlyCollection<IAiAgent> CreateAgents(PromptRequest request)
+    public IReadOnlyCollection<IAiAgent> Build(PromptRequest request)
     {
         return request.Models.Select(model =>
             serviceProvider.GetKeyedService<IAiAgent>(model)

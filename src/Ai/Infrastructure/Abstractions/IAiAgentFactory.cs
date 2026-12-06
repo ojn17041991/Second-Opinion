@@ -4,5 +4,5 @@ namespace Infrastructure.Abstractions;
 
 public interface IAiAgentFactory
 {
-    IReadOnlyCollection<IAiAgent> CreateAgents(PromptRequest request);
+    IReadOnlyCollection<IAiAgent> Build(PromptRequest request);
 }

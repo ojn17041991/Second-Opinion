@@ -10,7 +10,7 @@ public class AiPromptOrchestrator(
 {
     public async Task<PromptResponse> PromptAsync(PromptRequest request)
     {
-        var agents = agentFactory.CreateAgents(request);
+        var agents = agentFactory.Build(request);
         var responses = await Task.WhenAll(agents.Select(agent => PromptAgentAsync(agent, request.Prompt)));
         return new PromptResponse(responses);
     }
