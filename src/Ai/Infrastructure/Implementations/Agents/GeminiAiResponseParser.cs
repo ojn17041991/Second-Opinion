@@ -2,13 +2,14 @@ using Infrastructure.Abstractions;
 using Infrastructure.Constants;
 using System.Text.Json;
 
-namespace Infrastructure.Implementations;
+namespace Infrastructure.Implementations.Agents;
 
 public class GeminiAiResponseParser : IAiResponseParser<JsonDocument>
 {
     public string Parse(JsonDocument? response)
     {
         var text = string.Empty;
+        
         if (response?.RootElement.TryGetProperty(GeminiConstants.Candidates, out var candidates) == true &&
             candidates.ValueKind == JsonValueKind.Array &&
             candidates.GetArrayLength() > 0 &&

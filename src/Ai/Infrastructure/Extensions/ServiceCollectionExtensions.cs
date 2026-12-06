@@ -1,7 +1,7 @@
 using Configuration.Extensions;
 using Contracts.Ai.Enums;
 using Infrastructure.Abstractions;
-using Infrastructure.Implementations;
+using Infrastructure.Implementations.Agents;
 using Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

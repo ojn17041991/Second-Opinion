@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace Infrastructure.Implementations;
+namespace Infrastructure.Implementations.Agents;
 
 public class GeminiAgent(
     IHttpClientFactory httpClientFactory,
@@ -30,6 +30,7 @@ public class GeminiAgent(
 
         using var client = httpClientFactory.CreateClient(nameof(GeminiAgent));
         using var response = await client.SendAsync(request, timeout.Token);
+        
         response.EnsureSuccessStatusCode();
 
         using var result = await response.Content.ReadFromJsonAsync<JsonDocument>(timeout.Token);
