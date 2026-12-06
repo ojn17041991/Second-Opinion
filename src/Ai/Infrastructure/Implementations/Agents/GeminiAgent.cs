@@ -19,6 +19,7 @@ public class GeminiAgent(
     public async Task<string> PromptAsync(string prompt)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(options.Value.TimeoutSeconds));
+
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
             string.Format(GeminiConstants.GenerateContentRoute, Uri.EscapeDataString(geminiOptions.Value.Model)));
