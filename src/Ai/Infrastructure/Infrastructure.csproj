@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Contracts\Contracts\Contracts.csproj" />
     <ProjectReference Include="..\..\Configuration\Configuration\Configuration.csproj" />
+    <ProjectReference Include="..\..\Exceptions\Exceptions\Exceptions.csproj" />
     <ProjectReference Include="..\..\Messaging\Messaging\Messaging.csproj" />
   </ItemGroup>
 
