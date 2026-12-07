@@ -25,7 +25,7 @@ public class GeminiAiResponseParser : IAiResponseParser<JsonDocument>
 
         if (string.IsNullOrWhiteSpace(text))
         {
-            throw new InvalidOperationException(GeminiConstants.EmptyResponseMessage);
+            throw new InvalidOperationException("Gemini returned no text response.");
         }
 
         return text;

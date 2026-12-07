@@ -15,7 +15,7 @@ public class ClaudeAiResponseParser : IAiResponseParser<ClaudeMessageResponse>
 
         if (string.IsNullOrWhiteSpace(text))
         {
-            throw new InvalidOperationException(ClaudeConstants.EmptyResponseMessage);
+            throw new InvalidOperationException("Claude returned no text response.");
         }
 
         return text;
