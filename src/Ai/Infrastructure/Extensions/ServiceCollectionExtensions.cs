@@ -76,4 +76,29 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    public static IServiceCollection AddAiClaudeAgent(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var section = configuration.GetSection(ClaudeOptions.SectionName);
+        section.ValidateConfigurationSection();
+        section.ValidateConfigurationProperties<ClaudeOptions>();
+
+        services
+            .AddOptions<ClaudeOptions>()
+            .Configure(section.Bind)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHttpClient(nameof(ClaudeAgent), (serviceProvider, client) =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<ClaudeOptions>>().Value;
+            client.BaseAddress = new Uri(options.BaseUrl);
+        });
+        services.AddKeyedScoped<IAiAgent, ClaudeAgent>(AiModel.Claude);
+        services.AddScoped<IAiResponseParser<ClaudeMessageResponse>, ClaudeAiResponseParser>();
+
+        return services;
+    }
 }

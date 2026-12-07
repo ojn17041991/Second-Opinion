@@ -41,8 +41,9 @@ builder.Services
     );
 
 builder.Services.AddAiAgentOptions(builder.Configuration);
-builder.Services.AddAiGptAgent(builder.Configuration);
+builder.Services.AddAiClaudeAgent(builder.Configuration);
 builder.Services.AddAiGeminiAgent(builder.Configuration);
+builder.Services.AddAiGptAgent(builder.Configuration);
 builder.Services.AddExceptionHandling();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
