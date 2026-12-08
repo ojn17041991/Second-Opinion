@@ -1,7 +1,5 @@
 ﻿using Configuration.Extensions;
 using Microsoft.Extensions.Configuration;
-using System.Collections.Generic;
-using Xunit;
 
 namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
 {

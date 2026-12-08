@@ -4,14 +4,13 @@ using System.Reflection;
 namespace Configuration.Extensions
 {
     /// <summary>
-    /// Provides extension methods for validating configuration sections and required string-based option properties.
+    /// Provides extension methods for validating configuration sections and required options.
     /// </summary>
     public static class IConfigurationSectionExtensions
     {
         /// <summary>
         /// Validates that the configuration section exists.
         /// </summary>
-        /// <remarks>Use during startup to fail fast when required configuration is not defined.</remarks>
         /// <param name="section">Configuration section to validate.</param>
         /// <exception cref="InvalidOperationException">The configuration section is missing.</exception>
         public static void ValidateConfigurationSection(this IConfigurationSection section)
@@ -25,18 +24,11 @@ namespace Configuration.Extensions
         }
 
         /// <summary>
-        /// Validates that all instance readable properties on <c>T</c> are present in the specified
-        /// configuration section with values.
+        /// Validates that the configuration section contains the required values for options type T.
         /// </summary>
-        /// <remarks>Validation rules are based on property type:
-        /// - String properties: Must not be null, empty, or whitespace.
-        /// - Nullable properties: Can be null.
-        /// - Non-nullable non-string properties: Must have a value in the configuration.
-        /// </remarks>
         /// <typeparam name="T">The options type that defines the required configuration property names.</typeparam>
         /// <param name="section">The configuration section to validate.</param>
-        /// <exception cref="InvalidOperationException">Thrown when one or more required properties are missing, null, or invalid in the
-        /// configuration section.</exception>
+        /// <exception cref="InvalidOperationException">One or more required properties are missing or blank.</exception>
         public static void ValidateConfigurationProperties<T>(this IConfigurationSection section) where T : class
         {
             var properties = typeof(T)
