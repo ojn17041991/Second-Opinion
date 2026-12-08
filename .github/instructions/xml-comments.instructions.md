@@ -1,3 +1,7 @@
+---
+applyTo: '**/*.cs'
+---
+
 # XML comments
 
 - Add XML documentation to each new class, method, and property.
