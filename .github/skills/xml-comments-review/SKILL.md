@@ -8,6 +8,6 @@ disable-model-invocation: true
 
 1. Use the scope supplied with the invocation. It may be a service, directory, file, class, or member. If it is missing or ambiguous, ask for clarification; do not default to reviewing the entire repository.
 2. Read and follow the [XML comment instructions](../../instructions/xml-comments.instructions.md).
-3. Review the C# declarations in scope, including existing comments, and update comments that are missing or do not meet the instructions. Exclude generated files and build output such as `bin` and `obj` unless explicitly requested.
+3. Review the C# declarations in scope, including existing comments, and update comments that are missing or do not meet the instructions.
 4. Limit changes to XML comments. Do not change implementation behavior or expand the requested scope.
 5. Review the diff to confirm changes are limited to XML comments. Then state briefly that the review is done; do not provide a detailed report unless requested.
