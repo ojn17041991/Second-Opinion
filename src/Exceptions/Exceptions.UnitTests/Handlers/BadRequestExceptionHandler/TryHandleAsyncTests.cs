@@ -1,8 +1,5 @@
-using System.Diagnostics;
 using System.Text.Json;
 using Exceptions.Exceptions;
-using Exceptions.Extensions;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Handler = Exceptions.Handlers.BadRequestExceptionHandler;
@@ -12,45 +9,90 @@ namespace Exceptions.UnitTests.Handlers.BadRequestExceptionHandler;
 public class TryHandleAsyncTests
 {
     [Fact]
-    public async Task TryHandleAsync_BadRequestException_ReturnsBadRequestProblemDetails()
+    public async Task TryHandleAsync_BadRequestException_ReturnsTrue()
     {
         // Arrange
-        const string message = "A required value was missing.";
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddMetrics();
-        services.AddSingleton(new DiagnosticListener("Test"));
-        services.AddExceptionHandling();
-
-        using var provider = services.BuildServiceProvider();
-        var app = new ApplicationBuilder(provider);
-        app.UseExceptionHandler();
-        app.Run(_ => throw new BadRequestException(message));
-
-        using var responseBody = new MemoryStream();
-        var context = new DefaultHttpContext { RequestServices = provider };
-        context.Response.Body = responseBody;
+        using var body = new MemoryStream();
+        var context = CreateHttpContext(body);
+        var handler = new Handler();
 
         // Act
-        await app.Build()(context);
+        var handled = await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
 
         // Assert
-        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
-        Assert.StartsWith("application/problem+json", context.Response.ContentType);
-
-        responseBody.Position = 0;
-        using var body = await JsonDocument.ParseAsync(responseBody);
-        Assert.Equal(StatusCodes.Status400BadRequest, body.RootElement.GetProperty("status").GetInt32());
-        Assert.Equal("Bad Request", body.RootElement.GetProperty("title").GetString());
-        Assert.Equal(message, body.RootElement.GetProperty("detail").GetString());
+        Assert.True(handled);
     }
 
     [Fact]
-    public async Task TryHandleAsync_OtherException_DoesNotHandleIt()
+    public async Task TryHandleAsync_BadRequestException_SetsStatusCodeTo400()
     {
         // Arrange
+        using var body = new MemoryStream();
+        var context = CreateHttpContext(body);
         var handler = new Handler();
-        var context = new DefaultHttpContext();
+
+        // Act
+        await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_BadRequestException_SetsProblemJsonContentType()
+    {
+        // Arrange
+        using var body = new MemoryStream();
+        var context = CreateHttpContext(body);
+        var handler = new Handler();
+
+        // Act
+        await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
+
+        // Assert
+        Assert.StartsWith("application/problem+json", context.Response.ContentType);
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_BadRequestException_WritesBadRequestTitle()
+    {
+        // Arrange
+        using var body = new MemoryStream();
+        var context = CreateHttpContext(body);
+        var handler = new Handler();
+
+        // Act
+        await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
+
+        // Assert
+        using var problem = await ReadProblemDetailsAsync(body);
+        Assert.Equal("Bad Request", problem.RootElement.GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_BadRequestException_WritesExceptionMessageAsDetail()
+    {
+        // Arrange
+        const string message = "A required value was missing.";
+        using var body = new MemoryStream();
+        var context = CreateHttpContext(body);
+        var handler = new Handler();
+
+        // Act
+        await handler.TryHandleAsync(context, new BadRequestException(message), CancellationToken.None);
+
+        // Assert
+        using var problem = await ReadProblemDetailsAsync(body);
+        Assert.Equal(message, problem.RootElement.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_OtherException_ReturnsFalse()
+    {
+        // Arrange
+        using var body = new MemoryStream();
+        var context = CreateHttpContext(body);
+        var handler = new Handler();
 
         // Act
         var handled = await handler.TryHandleAsync(
@@ -60,6 +102,42 @@ public class TryHandleAsyncTests
 
         // Assert
         Assert.False(handled);
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_OtherException_DoesNotWriteResponse()
+    {
+        // Arrange
+        using var body = new MemoryStream();
+        var context = CreateHttpContext(body);
+        var handler = new Handler();
+
+        // Act
+        await handler.TryHandleAsync(
+            context,
+            new InvalidOperationException("Unexpected error"),
+            CancellationToken.None);
+
+        // Assert
         Assert.False(context.Response.HasStarted);
+        Assert.Equal(0, body.Length);
+    }
+
+    private static DefaultHttpContext CreateHttpContext(MemoryStream body)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddProblemDetails();
+
+        var context = new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
+        context.Response.Body = body;
+
+        return context;
+    }
+
+    private static async Task<JsonDocument> ReadProblemDetailsAsync(MemoryStream body)
+    {
+        body.Position = 0;
+        return await JsonDocument.ParseAsync(body);
     }
 }
