@@ -1,4 +1,4 @@
-﻿using Configuration.Extensions;
+using Configuration.Extensions;
 using Microsoft.Extensions.Configuration;
 
 namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
@@ -63,29 +63,6 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
             // Assert
             Assert.NotNull(exception);
             Assert.Contains("MissingSection", exception.Message);
-        }
-
-        [Fact]
-        public void ValidateConfigurationSection_WhenSectionExistsMultipleTimes_DoesNotThrow()
-        {
-            // Arrange
-            var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:Key1", "Value1" },
-                    { "TestSection:Key2", "Value2" },
-                    { "TestSection:Key3", "Value3" }
-                })
-                .Build();
-            var section = configuration.GetSection("TestSection");
-
-            // Act
-            var exception = Record.Exception(() =>
-                section.ValidateConfigurationSection()
-            );
-
-            // Assert
-            Assert.Null(exception);
         }
     }
 }

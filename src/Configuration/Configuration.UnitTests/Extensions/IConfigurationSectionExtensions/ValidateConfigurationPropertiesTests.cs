@@ -1,4 +1,4 @@
-﻿using Configuration.Extensions;
+using Configuration.Extensions;
 using Microsoft.Extensions.Configuration;
 
 namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
@@ -27,14 +27,17 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
             Assert.Null(exception);
         }
 
-        [Fact]
-        public void ValidateConfigurationProperties_WhenStringPropertyIsNull_ThrowsInvalidOperationException()
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void ValidateConfigurationProperties_WhenStringPropertyIsBlank_ThrowsInvalidOperationException(string? value)
         {
             // Arrange
             var configuration = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    { "TestSection:StringProp", null }
+                    { "TestSection:StringProp", value }
                 })
                 .Build();
             var section = configuration.GetSection("TestSection");
@@ -50,83 +53,17 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
             Assert.Contains("StringProp", exception.Message);
         }
 
-        [Fact]
-        public void ValidateConfigurationProperties_WhenStringPropertyIsEmpty_ThrowsInvalidOperationException()
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void ValidateConfigurationProperties_WhenNonNullableIntPropertyIsBlank_ThrowsInvalidOperationException(string? value)
         {
             // Arrange
             var configuration = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    { "TestSection:StringProp", "" }
-                })
-                .Build();
-            var section = configuration.GetSection("TestSection");
-
-            Action action = () => section.ValidateConfigurationProperties<StringPropertyOptions>();
-
-            // Act
-            var exception = Record.Exception(action);
-
-            // Assert
-            Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
-            Assert.Contains("StringProp", exception.Message);
-        }
-
-        [Fact]
-        public void ValidateConfigurationProperties_WhenStringPropertyIsWhitespaceOnly_ThrowsInvalidOperationException()
-        {
-            // Arrange
-            var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:StringProp", "   " }
-                })
-                .Build();
-            var section = configuration.GetSection("TestSection");
-
-            Action action = () => section.ValidateConfigurationProperties<StringPropertyOptions>();
-
-            // Act
-            var exception = Record.Exception(action);
-
-            // Assert
-            Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
-            Assert.Contains("StringProp", exception.Message);
-        }
-
-        [Fact]
-        public void ValidateConfigurationProperties_WhenNonNullableIntPropertyIsNull_ThrowsInvalidOperationException()
-        {
-            // Arrange
-            var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:IntProp", null }
-                })
-                .Build();
-            var section = configuration.GetSection("TestSection");
-
-            Action action = () => section.ValidateConfigurationProperties<NonNullableIntPropertyOptions>();
-
-            // Act
-            var exception = Record.Exception(action);
-
-            // Assert
-            Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
-            Assert.Contains("IntProp", exception.Message);
-        }
-
-        [Fact]
-        public void ValidateConfigurationProperties_WhenNonNullableIntPropertyIsEmpty_ThrowsInvalidOperationException()
-        {
-            // Arrange
-            var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:IntProp", "" }
+                    { "TestSection:IntProp", value }
                 })
                 .Build();
             var section = configuration.GetSection("TestSection");
@@ -213,18 +150,15 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
         }
 
         [Fact]
-        public void ValidateConfigurationProperties_WhenPublicStringPropertyIsInvalid_Throws()
+        public void ValidateConfigurationProperties_WhenPropertyHasAnyAccessModifierAndIsInvalid_ThrowsInvalidOperationException()
         {
             // Arrange
             var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:PublicProperty", null }
-                })
+                .AddInMemoryCollection([])
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<PublicPropertyOptions>();
+            Action action = () => section.ValidateConfigurationProperties<AccessibilityPropertyOptions>();
 
             // Act
             var exception = Record.Exception(action);
@@ -235,69 +169,25 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
         }
 
         [Fact]
-        public void ValidateConfigurationProperties_WhenInternalStringPropertyIsInvalid_Throws()
+        public void ValidateConfigurationProperties_WhenPropertiesHaveAnyAccessModifierAndAreInvalid_MessageListsEveryProperty()
         {
             // Arrange
             var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:InternalProperty", null }
-                })
+                .AddInMemoryCollection([])
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<InternalPropertyOptions>();
+            Action action = () => section.ValidateConfigurationProperties<AccessibilityPropertyOptions>();
 
             // Act
             var exception = Record.Exception(action);
 
             // Assert
             Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
-        }
-
-        [Fact]
-        public void ValidateConfigurationProperties_WhenProtectedStringPropertyIsInvalid_Throws()
-        {
-            // Arrange
-            var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:ProtectedProperty", null }
-                })
-                .Build();
-            var section = configuration.GetSection("TestSection");
-
-            Action action = () => section.ValidateConfigurationProperties<ProtectedPropertyOptions>();
-
-            // Act
-            var exception = Record.Exception(action);
-
-            // Assert
-            Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
-        }
-
-        [Fact]
-        public void ValidateConfigurationProperties_WhenPrivateStringPropertyIsInvalid_Throws()
-        {
-            // Arrange
-            var configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    { "TestSection:PrivateProperty", null }
-                })
-                .Build();
-            var section = configuration.GetSection("TestSection");
-
-            Action action = () => section.ValidateConfigurationProperties<PrivatePropertyOptions>();
-
-            // Act
-            var exception = Record.Exception(action);
-
-            // Assert
-            Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
+            Assert.Contains("PublicProperty", exception.Message);
+            Assert.Contains("InternalProperty", exception.Message);
+            Assert.Contains("ProtectedProperty", exception.Message);
+            Assert.Contains("PrivateProperty", exception.Message);
         }
 
         [Fact]
@@ -341,6 +231,44 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
             // Assert
             Assert.Null(exception);
         }
+
+        [Fact]
+        public void ValidateConfigurationProperties_WhenPropertyIsWriteOnly_DoesNotThrow()
+        {
+            // Arrange
+            var configuration = new ConfigurationBuilder()
+                .AddInMemoryCollection([])
+                .Build();
+            var section = configuration.GetSection("TestSection");
+
+            Action action = () => section.ValidateConfigurationProperties<WriteOnlyPropertyOptions>();
+
+            // Act
+            var exception = Record.Exception(action);
+
+            // Assert
+            Assert.Null(exception);
+        }
+
+        [Fact]
+        public void ValidateConfigurationProperties_WhenNonStringReferencePropertyIsMissing_ThrowsInvalidOperationException()
+        {
+            // Arrange
+            var configuration = new ConfigurationBuilder()
+                .AddInMemoryCollection([])
+                .Build();
+            var section = configuration.GetSection("TestSection");
+
+            Action action = () => section.ValidateConfigurationProperties<ReferencePropertyOptions>();
+
+            // Act
+            var exception = Record.Exception(action);
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.IsType<InvalidOperationException>(exception);
+            Assert.Contains("UriProp", exception.Message);
+        }
     }
 
     // Test Options Classes
@@ -372,23 +300,21 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
         public int IntProp { get; set; }
     }
 
-    internal class PublicPropertyOptions
+    internal class AccessibilityPropertyOptions
     {
         public string? PublicProperty { get; set; }
-    }
-
-    internal class InternalPropertyOptions
-    {
         internal string? InternalProperty { get; set; }
-    }
-
-    internal class ProtectedPropertyOptions
-    {
         protected string? ProtectedProperty { get; set; }
+        private string? PrivateProperty { get; set; }
     }
 
-    internal class PrivatePropertyOptions
+    internal class WriteOnlyPropertyOptions
     {
-        private string? PrivateProperty { get; set; }
+        public string? WriteOnlyProperty { set { } }
+    }
+
+    internal class ReferencePropertyOptions
+    {
+        public Uri? UriProp { get; set; }
     }
 }
