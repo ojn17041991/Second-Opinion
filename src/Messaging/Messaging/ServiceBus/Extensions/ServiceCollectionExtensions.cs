@@ -16,11 +16,9 @@ namespace Messaging.ServiceBus.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers Azure Service Bus messaging services, binds and validates ServiceBusOptions from configuration, and
-    /// adds the message publisher and consumer dependencies.
+    /// Registers Azure Service Bus messaging services and binds and validates ServiceBusOptions from configuration at startup.
+    /// The application must start the consumer.
     /// </summary>
-    /// <remarks>Validates the ServiceBusOptions configuration section and its properties before use, and
-    /// enables options validation at startup. The consumer must be started by the application.</remarks>
     /// <param name="services">The service collection to add messaging services to.</param>
     /// <param name="configuration">The application configuration containing the ServiceBusOptions section.</param>
     /// <param name="credential">The token credential used to authenticate the ServiceBusClient.</param>

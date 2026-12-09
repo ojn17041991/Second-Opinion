@@ -5,11 +5,15 @@ using Microsoft.Extensions.Logging;
 
 namespace Messaging.ServiceBus.Implementations;
 
+/// <inheritdoc/>
 public class ServiceBusMessageConsumer(
     ServiceBusClient client,
     IServiceScopeFactory scopeFactory,
     ILogger<ServiceBusMessageConsumer> logger) : IMessageConsumer
 {
+    /// <inheritdoc/>
+    /// <exception cref="ArgumentException">Thrown when topic or subscription is null or white space.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when no IMessageHandler is registered.</exception>
     public async Task RunAsync(
         string topic,
         string subscription,

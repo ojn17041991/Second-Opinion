@@ -1,9 +1,8 @@
 ﻿namespace Messaging.ServiceBus.Abstractions;
 
 /// <summary>
-/// Defines a contract for publishing messages to a named topic asynchronously.
+/// Defines a contract for publishing strongly typed messages to a named topic asynchronously, with support for cooperative cancellation.
 /// </summary>
-/// <remarks>Supports publishing strongly typed message payloads and cooperative cancellation.</remarks>
 public interface IMessagePublisher
 {
     /// <summary>

@@ -1,9 +1,8 @@
 ﻿namespace Messaging.ServiceBus.Options;
 
 /// <summary>
-/// Represents configuration settings for connecting to an Azure Service Bus namespace.
+/// Represents configuration settings for connecting to an Azure Service Bus namespace. Set FullyQualifiedNamespace to the Service Bus host name.
 /// </summary>
-/// <remarks>Set <c>FullyQualifiedNamespace</c> to the Service Bus host name</remarks>
 public sealed class ServiceBusOptions
 {
     /// <summary>
@@ -12,8 +11,7 @@ public sealed class ServiceBusOptions
     public const string SectionName = "Messaging:ServiceBus";
 
     /// <summary>
-    /// Gets or sets the fully qualified namespace.
+    /// Gets or sets the fully qualified namespace. Use a dot-separated namespace path, for example Company.Product.Feature.
     /// </summary>
-    /// <remarks>Use a dot-separated namespace path, for example <c>Company.Product.Feature</c>.</remarks>
     public string FullyQualifiedNamespace { get; set; } = string.Empty;
 }

@@ -9,6 +9,7 @@ public abstract class BaseMessageHandler<T> : IMessageHandler, IMessageHandler<T
     /// <inheritdoc />
     public abstract Task HandleAsync(T message, CancellationToken cancellationToken);
 
+    /// <inheritdoc />
     async Task IMessageHandler.HandleAsync(BinaryData body, CancellationToken cancellationToken)
     {
         var message = body.ToObjectFromJson<T>();
