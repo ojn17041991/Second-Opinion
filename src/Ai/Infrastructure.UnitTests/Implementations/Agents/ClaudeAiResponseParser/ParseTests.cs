@@ -7,24 +7,24 @@ namespace Infrastructure.UnitTests.Implementations.Agents.ClaudeAiResponseParser
 public class ParseTests
 {
     [Fact]
-    public void Parse_NullResponse_ThrowsArgumentNullException()
+    public void Parse_NullResponse_ThrowsInvalidOperationException()
     {
         // Arrange
         var parser = new Sut();
 
         // Act & Assert
-        Assert.Throws<ArgumentNullException>(() => parser.Parse(null));
+        Assert.Throws<InvalidOperationException>(() => parser.Parse(null));
     }
 
     [Fact]
-    public void Parse_NullContent_ThrowsArgumentNullException()
+    public void Parse_NullContent_ThrowsInvalidOperationException()
     {
         // Arrange
         var parser = new Sut();
         var response = new ClaudeMessageResponse { Content = null };
 
         // Act & Assert
-        Assert.Throws<ArgumentNullException>(() => parser.Parse(response));
+        Assert.Throws<InvalidOperationException>(() => parser.Parse(response));
     }
 
     [Theory]

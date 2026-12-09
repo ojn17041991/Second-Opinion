@@ -8,7 +8,8 @@ public class ClaudeAiResponseParser : IAiResponseParser<ClaudeMessageResponse>
 {
     public string Parse(ClaudeMessageResponse? response)
     {
-        var text = string.Concat(response?.Content?
+        var blocks = response?.Content ?? Array.Empty<ClaudeContentBlock>();
+        var text = string.Concat(blocks
             .Where(block => block.Type == ClaudeConstants.TextBlockType)
             .Select(block => block.Text)
             .Where(value => !string.IsNullOrEmpty(value)));
