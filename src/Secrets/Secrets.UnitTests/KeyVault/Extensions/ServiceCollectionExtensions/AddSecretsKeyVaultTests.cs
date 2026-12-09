@@ -7,13 +7,113 @@ using Moq;
 using Secrets.KeyVault.Extensions;
 using Secrets.KeyVault.Options;
 
-namespace Infrastructure.UnitTests.Extensions;
+namespace Secrets.UnitTests.KeyVault.Extensions.ServiceCollectionExtensions;
 
 public class AddSecretsKeyVaultTests
 {
+    private const string ValidUrl = "https://myvault.vault.azure.net/";
     private readonly Mock<TokenCredential> _mockCredential = new();
 
-    private Mock<IConfigurationManager> CreateConfiguration(Dictionary<string, string?> values)
+    [Fact]
+    public void AddSecretsKeyVault_ValidConfiguration_ReturnsSameServiceCollection()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var configuration = CreateConfigurationWithUrl(ValidUrl);
+
+        // Act
+        var result = services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
+
+        // Assert
+        Assert.Same(services, result);
+    }
+
+    [Fact]
+    public void AddSecretsKeyVault_ValidConfiguration_AddsKeyVaultConfigurationSource()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var configuration = CreateConfigurationWithUrl(ValidUrl);
+
+        // Act
+        services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
+
+        // Assert
+        configuration.Verify(c => c.Add(It.IsAny<AzureKeyVaultConfigurationSource>()), Times.Once);
+    }
+
+    [Fact]
+    public void AddSecretsKeyVault_ValidConfiguration_BindsUrlToOptions()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var configuration = CreateConfigurationWithUrl(ValidUrl);
+
+        // Act
+        services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
+
+        // Assert
+        var options = services.BuildServiceProvider().GetRequiredService<IOptions<KeyVaultOptions>>();
+        Assert.Equal(ValidUrl, options.Value.Url);
+    }
+
+    [Fact]
+    public void AddSecretsKeyVault_MissingSection_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var configuration = CreateConfiguration(new Dictionary<string, string?>());
+
+        // Act
+        var exception = Record.Exception(() =>
+            services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object));
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(exception);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void AddSecretsKeyVault_BlankUrl_ThrowsInvalidOperationException(string? url)
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var configuration = CreateConfigurationWithUrl(url);
+
+        // Act
+        var exception = Record.Exception(() =>
+            services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object));
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(exception);
+    }
+
+    [Fact]
+    public void AddSecretsKeyVault_NonAbsoluteUrl_ThrowsUriFormatException()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var configuration = CreateConfigurationWithUrl("not-a-valid-url");
+
+        // Act
+        var exception = Record.Exception(() =>
+            services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object));
+
+        // Assert
+        Assert.IsType<UriFormatException>(exception);
+    }
+
+    private static Mock<IConfigurationManager> CreateConfigurationWithUrl(string? url)
+    {
+        return CreateConfiguration(new Dictionary<string, string?>
+        {
+            { $"{KeyVaultOptions.SectionName}:{nameof(KeyVaultOptions.Url)}", url }
+        });
+    }
+
+    private static Mock<IConfigurationManager> CreateConfiguration(Dictionary<string, string?> values)
     {
         var root = new ConfigurationBuilder()
             .AddInMemoryCollection(values)
@@ -24,47 +124,5 @@ public class AddSecretsKeyVaultTests
         configuration.Setup(c => c.Add(It.IsAny<IConfigurationSource>()))
             .Returns(configuration.Object);
         return configuration;
-    }
-
-    [Fact]
-    public void AddSecretsKeyVault_WithValidConfiguration_BindsOptionsSuccessfully()
-    {
-        // Arrange
-        var services = new ServiceCollection();
-        var expectedUrl = "https://myvault.vault.azure.net/";
-        var configuration = CreateConfiguration(new Dictionary<string, string?>
-        {
-            { "Secrets:KeyVault:Url", expectedUrl }
-        });
-
-        // Act
-        var result = services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
-
-        // Assert
-        Assert.Same(services, result);
-        configuration.Verify(c => c.Add(It.IsAny<AzureKeyVaultConfigurationSource>()), Times.Once);
-        var provider = services.BuildServiceProvider();
-        var options = provider.GetRequiredService<IOptions<KeyVaultOptions>>();
-        Assert.Equal(expectedUrl, options.Value.Url);
-    }
-
-    [Fact]
-    public void AddSecretsKeyVault_AllowsMethodChaining()
-    {
-        // Arrange
-        var services = new ServiceCollection();
-        var configuration = CreateConfiguration(new Dictionary<string, string?>
-        {
-            { "Secrets:KeyVault:Url", "https://myvault.vault.azure.net/" }
-        });
-
-        // Act
-        var result = services
-            .AddSecretsKeyVault(configuration.Object, _mockCredential.Object)
-            .AddSingleton<IConfiguration>(configuration.Object);
-
-        // Assert
-        Assert.Same(services, result);
-        Assert.NotNull(services.BuildServiceProvider().GetRequiredService<IConfiguration>());
     }
 }
