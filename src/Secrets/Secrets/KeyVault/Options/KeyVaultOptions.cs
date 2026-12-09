@@ -1,9 +1,8 @@
 ﻿namespace Secrets.KeyVault.Options;
 
 /// <summary>
-/// Represents configuration settings for connecting to Azure Key Vault.
+/// Represents configuration settings for connecting to Azure Key Vault. Use with options binding from the "Secrets:KeyVault" configuration section.
 /// </summary>
-/// <remarks>Use with options binding from the "Secrets:KeyVault" configuration section.</remarks>
 public class KeyVaultOptions
 {
     /// <summary>
@@ -12,7 +11,7 @@ public class KeyVaultOptions
     public const string SectionName = "Secrets:KeyVault";
 
     /// <summary>
-    /// Gets or sets the URL.
+    /// Gets or sets the URL of the Azure Key Vault.
     /// </summary>
     public string Url { get; set; } = string.Empty;
 }
