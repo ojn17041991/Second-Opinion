@@ -37,7 +37,6 @@ public class ServiceBusMessageConsumer(
             throw new ArgumentException("Subscription cannot be null or empty.", nameof(subscription));
         }
 
-        // OJN: This is done to ensure that the message handler is registered before messages are consumed, however resolving the dependency twice is not ideal.
         await using (var scope = scopeFactory.CreateAsyncScope())
         {
             var handler = scope.ServiceProvider.GetService<IMessageHandler>();
