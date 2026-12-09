@@ -114,34 +114,6 @@ public class PublishAsyncTests
     }
 
     [Fact]
-    public async Task PublishAsync_WithSimpleObject_SerializesMessageAsJson()
-    {
-        // Arrange
-        var publisher = new Publisher(_mockClient.Object, NullLogger<Publisher>.Instance);
-        var topic = "test-topic";
-        var message = new { Id = 1, Name = "TestMessage" };
-        ServiceBusMessage? capturedMessage = null;
-
-        _mockSender.Setup(s =>
-            s.SendMessageAsync(
-                It.IsAny<ServiceBusMessage>(),
-                It.IsAny<CancellationToken>()
-            )
-        )
-        .Callback<ServiceBusMessage, CancellationToken>((msg, _) => capturedMessage = msg)
-        .Returns(Task.CompletedTask);
-
-        // Act
-        await publisher.PublishAsync(topic, message);
-
-        // Assert
-        Assert.NotNull(capturedMessage);
-        var jsonContent = capturedMessage.Body.ToString();
-        Assert.Contains($"\"Id\":{message.Id}", jsonContent);
-        Assert.Contains($"\"Name\":\"{message.Name}\"", jsonContent);
-    }
-
-    [Fact]
     public async Task PublishAsync_WithComplexObject_SerializesMessageAsJson()
     {
         // Arrange
@@ -188,16 +160,16 @@ public class PublishAsyncTests
         var publisher = new Publisher(_mockClient.Object, NullLogger<Publisher>.Instance);
         var topic = "test-topic";
         var message = new { Id = 1 };
-        var cancellationToken = new CancellationToken();
+        using var cancellation = new CancellationTokenSource();
 
         // Act
-        await publisher.PublishAsync(topic, message, cancellationToken);
+        await publisher.PublishAsync(topic, message, cancellation.Token);
 
         // Assert
         _mockSender.Verify(s =>
             s.SendMessageAsync(
                 It.IsAny<ServiceBusMessage>(),
-                cancellationToken
+                cancellation.Token
             ),
             Times.Once
         );
@@ -219,10 +191,12 @@ public class PublishAsyncTests
         )
         .Throws<InvalidOperationException>();
 
-        // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            publisher.PublishAsync(topic, message)
-        );
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
+            publisher.PublishAsync(topic, message));
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -239,10 +213,12 @@ public class PublishAsyncTests
         var topic = "test-topic";
         var message = new { Id = 1 };
 
-        // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            publisher.PublishAsync(topic, message)
-        );
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
+            publisher.PublishAsync(topic, message));
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -253,37 +229,29 @@ public class PublishAsyncTests
         var topic = "test-topic";
         object? message = null;
 
-        // Act & Assert
-        await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            publisher.PublishAsync(topic, message!)
-        );
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
+            publisher.PublishAsync(topic, message!));
+
+        // Assert
+        Assert.IsType<ArgumentNullException>(exception);
     }
 
-    [Fact]
-    public async Task PublishAsync_WithEmptyTopic_ThrowsArgumentException()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task PublishAsync_WithBlankTopic_ThrowsArgumentException(string? topic)
     {
         // Arrange
         var publisher = new Publisher(_mockClient.Object, NullLogger<Publisher>.Instance);
-        var topic = string.Empty;
         var message = new { Id = 1 };
 
-        // Act & Assert
-        await Assert.ThrowsAsync<ArgumentException>(() =>
-            publisher.PublishAsync(topic, message)
-        );
-    }
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
+            publisher.PublishAsync(topic!, message));
 
-    [Fact]
-    public async Task PublishAsync_WithNullTopic_ThrowsArgumentException()
-    {
-        // Arrange
-        var publisher = new Publisher(_mockClient.Object, NullLogger<Publisher>.Instance);
-        string? topic = null;
-        var message = new { Id = 1 };
-
-        // Act & Assert
-        await Assert.ThrowsAsync<ArgumentException>(() =>
-            publisher.PublishAsync(topic!, message)
-        );
+        // Assert
+        Assert.IsType<ArgumentException>(exception);
     }
 }

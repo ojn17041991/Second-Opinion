@@ -49,9 +49,12 @@ public class SendAsyncTests
         // Arrange
         var sender = CreateSender(new StubHandler(new HttpResponseMessage(HttpStatusCode.NoContent)));
 
-        // Act & Assert
-        await Assert.ThrowsAsync<ArgumentException>(() =>
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
             sender.SendAsync(HttpMethod.Post, new Uri("https://host/api"), "orders", new { Id = 1 }));
+
+        // Assert
+        Assert.IsType<ArgumentException>(exception);
     }
 
     [Fact]
@@ -60,9 +63,12 @@ public class SendAsyncTests
         // Arrange
         var sender = CreateSender(new StubHandler(new HttpResponseMessage(HttpStatusCode.NoContent)));
 
-        // Act & Assert
-        await Assert.ThrowsAsync<ArgumentException>(() =>
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
             sender.SendAsync(HttpMethod.Post, BaseAddress, "/orders", new { Id = 1 }));
+
+        // Assert
+        Assert.IsType<ArgumentException>(exception);
     }
 
     [Fact]
@@ -82,7 +88,7 @@ public class SendAsyncTests
     }
 
     [Fact]
-    public async Task SendAsyncWithResponseWithoutMessage_ReturnsDeserialisedResponse()
+    public async Task SendAsync_WithoutMessageExpectingResponse_ReturnsDeserialisedResponse()
     {
         // Arrange
         var response = new HttpResponseMessage(HttpStatusCode.OK)
@@ -108,9 +114,11 @@ public class SendAsyncTests
         };
         var sender = CreateSender(new StubHandler(response));
 
-        // Act & Assert
+        // Act
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
             sender.SendAsync(HttpMethod.Post, BaseAddress, "orders", new { Id = 1 }));
+
+        // Assert
         Assert.Equal(HttpStatusCode.BadRequest, exception.StatusCode);
     }
 
@@ -125,14 +133,16 @@ public class SendAsyncTests
         };
         var sender = CreateSender(new StubHandler(response));
 
-        // Act & Assert
+        // Act
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
             sender.SendAsync(HttpMethod.Put, BaseAddress, "orders", new { Id = 1 }));
+
+        // Assert
         Assert.Contains(longBody, exception.Message);
     }
 
     [Fact]
-    public async Task SendAsyncWithResponse_WithJsonBody_ReturnsDeserialisedResponse()
+    public async Task SendAsync_WithMessageExpectingResponse_ReturnsDeserialisedResponse()
     {
         // Arrange
         var response = new HttpResponseMessage(HttpStatusCode.OK)
@@ -149,7 +159,7 @@ public class SendAsyncTests
     }
 
     [Fact]
-    public async Task SendAsyncWithResponse_WithNonJsonContent_ThrowsHttpRequestException()
+    public async Task SendAsync_WithNonJsonResponse_ThrowsHttpRequestException()
     {
         // Arrange
         var response = new HttpResponseMessage(HttpStatusCode.OK)
@@ -158,9 +168,48 @@ public class SendAsyncTests
         };
         var sender = CreateSender(new StubHandler(response));
 
-        // Act & Assert
-        await Assert.ThrowsAsync<HttpRequestException>(() =>
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
             sender.SendAsync<object, Reply>(HttpMethod.Get, BaseAddress, "orders", new { Id = 1 }));
+
+        // Assert
+        Assert.IsType<HttpRequestException>(exception);
+    }
+
+    [Fact]
+    public async Task SendAsync_WithoutContentType_ThrowsHttpRequestException()
+    {
+        // Arrange
+        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent(Encoding.UTF8.GetBytes("{\"Id\":1}"))
+        };
+        var sender = CreateSender(new StubHandler(response));
+
+        // Act
+        var exception = await Record.ExceptionAsync(() =>
+            sender.SendAsync<Reply>(HttpMethod.Get, BaseAddress, "orders"));
+
+        // Assert
+        Assert.IsType<HttpRequestException>(exception);
+    }
+
+    [Fact]
+    public async Task SendAsync_WithNullJsonBody_ThrowsHttpRequestExceptionWithEmptyBodyMessage()
+    {
+        // Arrange
+        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("null", Encoding.UTF8, "application/json")
+        };
+        var sender = CreateSender(new StubHandler(response));
+
+        // Act
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            sender.SendAsync<Reply>(HttpMethod.Get, BaseAddress, "orders"));
+
+        // Assert
+        Assert.Equal("Response body was empty.", exception.Message);
     }
 
     private static Sender CreateSender(StubHandler handler)
