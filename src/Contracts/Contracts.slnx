@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="Contracts/Contracts.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="Contracts.UnitTests/Contracts.UnitTests.csproj" />
+  </Folder>
 </Solution>
