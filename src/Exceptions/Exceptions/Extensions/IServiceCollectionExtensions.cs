@@ -12,6 +12,8 @@ public static class IServiceCollectionExtensions
     /// Registers exception handlers and Problem Details for the exception-handling middleware.
     /// The application must also call UseExceptionHandler in its HTTP pipeline.
     /// </summary>
+    /// <param name="services">The service collection to add the handlers to.</param>
+    /// <returns>The same service collection so that calls can be chained.</returns>
     public static IServiceCollection AddExceptionHandling(this IServiceCollection services)
     {
         services.AddExceptionHandler<BadRequestExceptionHandler>();
