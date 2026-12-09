@@ -6,11 +6,17 @@ using Microsoft.Extensions.Options;
 
 namespace Infrastructure.Ai.Implementations
 {
+    /// <summary>
+    /// Sends prompt requests to the AI service over HTTP.
+    /// </summary>
+    /// <param name="httpMessageSender">The sender used to make the HTTP request.</param>
+    /// <param name="options">The options containing the AI service base URL and prompt endpoint.</param>
     public class AiHttpSender(
         IHttpMessageSender httpMessageSender,
         IOptions<AiHttpOptions> options
     ) : IAiHttpSender
     {
+        /// <inheritdoc />
         public Task<PromptResponse> SendPromptAsync(PromptRequest request, CancellationToken cancellationToken = default)
         {
             return httpMessageSender.SendAsync<PromptRequest, PromptResponse>(
