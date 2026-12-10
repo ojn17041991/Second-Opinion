@@ -15,7 +15,7 @@ var topics array = [
   {
     name: 'prompt'
     subscriptions: [
-      'ai'
+      'reporting'
     ]
   }
 ]
