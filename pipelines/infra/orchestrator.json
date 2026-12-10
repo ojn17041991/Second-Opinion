@@ -6,9 +6,79 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "6708845940029225862"
+      "templateHash": "996840638869074831"
     }
   },
+  "functions": [
+    {
+      "namespace": "__bicep",
+      "members": {
+        "getAppsName": {
+          "parameters": [
+            {
+              "type": "string",
+              "name": "projectName"
+            },
+            {
+              "type": "string",
+              "name": "environment"
+            }
+          ],
+          "output": {
+            "type": "string",
+            "value": "[format('rg-{0}-apps-{1}', parameters('projectName'), parameters('environment'))]"
+          },
+          "metadata": {
+            "__bicep_imported_from!": {
+              "sourceTemplate": "../helpers/naming.bicep"
+            }
+          }
+        },
+        "getMonitorName": {
+          "parameters": [
+            {
+              "type": "string",
+              "name": "projectName"
+            },
+            {
+              "type": "string",
+              "name": "environment"
+            }
+          ],
+          "output": {
+            "type": "string",
+            "value": "[format('rg-{0}-monitor-{1}', parameters('projectName'), parameters('environment'))]"
+          },
+          "metadata": {
+            "__bicep_imported_from!": {
+              "sourceTemplate": "../helpers/naming.bicep"
+            }
+          }
+        },
+        "getSharedName": {
+          "parameters": [
+            {
+              "type": "string",
+              "name": "projectName"
+            },
+            {
+              "type": "string",
+              "name": "environment"
+            }
+          ],
+          "output": {
+            "type": "string",
+            "value": "[format('rg-{0}-shared-{1}', parameters('projectName'), parameters('environment'))]"
+          },
+          "metadata": {
+            "__bicep_imported_from!": {
+              "sourceTemplate": "../helpers/naming.bicep"
+            }
+          }
+        }
+      }
+    }
+  ],
   "parameters": {
     "environment": {
       "type": "string",
@@ -42,14 +112,11 @@
       }
     }
   },
-  "variables": {
-    "uniqueSuffix": "[uniqueString(subscription().id, parameters('projectName'), parameters('environment'))]"
-  },
   "resources": {
     "resourceGroups": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "resourceGroups",
+      "name": "infra-resourceGroups",
       "location": "[deployment().location]",
       "properties": {
         "expressionEvaluationOptions": {
@@ -72,9 +139,79 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "16199138382282851979"
+              "templateHash": "14157979521831272638"
             }
           },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getAppsName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('rg-{0}-apps-{1}', parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getMonitorName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('rg-{0}-monitor-{1}', parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getSharedName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('rg-{0}-shared-{1}', parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
           "parameters": {
             "environment": {
               "type": "string",
@@ -97,31 +234,22 @@
             }
           },
           "variables": {
-            "purposes": [
-              "shared",
-              "apps",
-              "monitor"
+            "resourceGroupNames": [
+              "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+              "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
+              "[__bicep.getMonitorName(parameters('projectName'), parameters('environment'))]"
             ]
           },
           "resources": {
-            "rgs": {
+            "resourceGroups": {
               "copy": {
-                "name": "rgs",
-                "count": "[length(variables('purposes'))]"
+                "name": "resourceGroups",
+                "count": "[length(variables('resourceGroupNames'))]"
               },
               "type": "Microsoft.Resources/resourceGroups",
               "apiVersion": "2024-03-01",
-              "name": "[format('rg-{0}-{1}-{2}', parameters('projectName'), variables('purposes')[copyIndex()], parameters('environment'))]",
+              "name": "[variables('resourceGroupNames')[copyIndex()]]",
               "location": "[deployment().location]"
-            }
-          },
-          "outputs": {
-            "rgNames": {
-              "type": "array",
-              "copy": {
-                "count": "[length(range(0, length(variables('purposes'))))]",
-                "input": "[format('rg-{0}-{1}-{2}', parameters('projectName'), variables('purposes')[range(0, length(variables('purposes')))[copyIndex()]], parameters('environment'))]"
-              }
             }
           }
         }
@@ -130,8 +258,8 @@
     "keyvault": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "keyvault",
-      "resourceGroup": "[format('rg-{0}-shared-{1}', parameters('projectName'), parameters('environment'))]",
+      "name": "infra-keyvault",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
@@ -143,21 +271,81 @@
           },
           "projectName": {
             "value": "[parameters('projectName')]"
-          },
-          "uniqueSuffix": {
-            "value": "[variables('uniqueSuffix')]"
           }
         },
         "template": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
           "contentVersion": "1.0.0.0",
           "metadata": {
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "2989057108057975203"
+              "templateHash": "14110725037033988071"
             }
           },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getKeyVaultName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('kv-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
           "parameters": {
             "environment": {
               "type": "string",
@@ -177,19 +365,13 @@
               "metadata": {
                 "description": "Project name, shortened for resource naming."
               }
-            },
-            "uniqueSuffix": {
-              "type": "string",
-              "metadata": {
-                "description": "Unique suffix for globally unique naming."
-              }
             }
           },
-          "resources": [
-            {
+          "resources": {
+            "keyVault": {
               "type": "Microsoft.KeyVault/vaults",
               "apiVersion": "2023-07-01",
-              "name": "[format('kv-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), parameters('uniqueSuffix'))]",
+              "name": "[__bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))]",
               "location": "[resourceGroup().location]",
               "properties": {
                 "sku": {
@@ -202,12 +384,6 @@
                 "softDeleteRetentionInDays": 7
               }
             }
-          ],
-          "outputs": {
-            "keyVaultName": {
-              "type": "string",
-              "value": "[format('kv-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), parameters('uniqueSuffix'))]"
-            }
           }
         }
       },
@@ -218,8 +394,8 @@
     "servicebus": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "servicebus",
-      "resourceGroup": "[format('rg-{0}-shared-{1}', parameters('projectName'), parameters('environment'))]",
+      "name": "infra-servicebus",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
@@ -231,9 +407,6 @@
           },
           "projectName": {
             "value": "[parameters('projectName')]"
-          },
-          "uniqueSuffix": {
-            "value": "[variables('uniqueSuffix')]"
           }
         },
         "template": {
@@ -244,9 +417,125 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "13301004140912713662"
+              "templateHash": "2714366848225983016"
             }
           },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getServiceBusName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getServiceBusSubscriptionName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "topicName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "subscriptionName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('sbts-{0}-{1}-{2}-{3}', parameters('projectName'), parameters('topicName'), parameters('subscriptionName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getServiceBusTopicName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "topicName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('sbt-{0}-{1}-{2}', parameters('projectName'), parameters('topicName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
           "parameters": {
             "environment": {
               "type": "string",
@@ -266,12 +555,6 @@
               "metadata": {
                 "description": "Project name, shortened for resource naming."
               }
-            },
-            "uniqueSuffix": {
-              "type": "string",
-              "metadata": {
-                "description": "Unique suffix for globally unique naming."
-              }
             }
           },
           "variables": {
@@ -283,13 +566,14 @@
                 ]
               }
             ],
+            "topicNames": "[map(variables('topics'), lambda('topic', __bicep.getServiceBusTopicName(parameters('projectName'), lambdaVariables('topic').name, parameters('environment'))))]",
             "subscriptions": "[flatten(map(range(0, length(variables('topics'))), lambda('i', map(variables('topics')[lambdaVariables('i')].subscriptions, lambda('s', createObject('topicIndex', lambdaVariables('i'), 'topic', variables('topics')[lambdaVariables('i')].name, 'subscription', lambdaVariables('s')))))))]"
           },
           "resources": {
-            "sb": {
+            "serviceBusNamespace": {
               "type": "Microsoft.ServiceBus/namespaces",
               "apiVersion": "2024-01-01",
-              "name": "[format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), parameters('uniqueSuffix'))]",
+              "name": "[__bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))]",
               "location": "[resourceGroup().location]",
               "sku": {
                 "name": "Standard",
@@ -301,40 +585,34 @@
                 "publicNetworkAccess": "Enabled"
               }
             },
-            "sbt": {
+            "serviceBusTopics": {
               "copy": {
-                "name": "sbt",
+                "name": "serviceBusTopics",
                 "count": "[length(variables('topics'))]"
               },
               "type": "Microsoft.ServiceBus/namespaces/topics",
               "apiVersion": "2024-01-01",
-              "name": "[format('{0}/{1}', format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), parameters('uniqueSuffix')), format('sbt-{0}-{1}-{2}', parameters('projectName'), variables('topics')[copyIndex()].name, parameters('environment')))]",
+              "name": "[format('{0}/{1}', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')), variables('topicNames')[copyIndex()])]",
               "dependsOn": [
-                "sb"
+                "serviceBusNamespace"
               ]
             },
-            "sbts": {
+            "serviceBusSubscriptions": {
               "copy": {
-                "name": "sbts",
+                "name": "serviceBusSubscriptions",
                 "count": "[length(variables('subscriptions'))]"
               },
               "type": "Microsoft.ServiceBus/namespaces/topics/subscriptions",
               "apiVersion": "2024-01-01",
-              "name": "[format('{0}/{1}/{2}', format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), parameters('uniqueSuffix')), format('sbt-{0}-{1}-{2}', parameters('projectName'), variables('topics')[variables('subscriptions')[copyIndex()].topicIndex].name, parameters('environment')), format('sbts-{0}-{1}-{2}-{3}', parameters('projectName'), variables('subscriptions')[copyIndex()].topic, variables('subscriptions')[copyIndex()].subscription, parameters('environment')))]",
+              "name": "[format('{0}/{1}/{2}', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')), variables('topicNames')[variables('subscriptions')[copyIndex()].topicIndex], __bicep.getServiceBusSubscriptionName(parameters('projectName'), variables('subscriptions')[copyIndex()].topic, variables('subscriptions')[copyIndex()].subscription, parameters('environment')))]",
               "properties": {
-                "maxDeliveryCount": 10,
+                "maxDeliveryCount": 3,
                 "deadLetteringOnMessageExpiration": true,
                 "lockDuration": "PT5M"
               },
               "dependsOn": [
-                "[format('sbt[{0}]', variables('subscriptions')[copyIndex()].topicIndex)]"
+                "[format('serviceBusTopics[{0}]', variables('subscriptions')[copyIndex()].topicIndex)]"
               ]
-            }
-          },
-          "outputs": {
-            "serviceBusName": {
-              "type": "string",
-              "value": "[format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), parameters('uniqueSuffix'))]"
             }
           }
         }
@@ -346,8 +624,8 @@
     "monitor": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "monitor",
-      "resourceGroup": "[format('rg-{0}-monitor-{1}', parameters('projectName'), parameters('environment'))]",
+      "name": "infra-monitor",
+      "resourceGroup": "[__bicep.getMonitorName(parameters('projectName'), parameters('environment'))]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
@@ -369,9 +647,58 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "3749317575292199446"
+              "templateHash": "11009906535365728483"
             }
           },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getApplicationInsightsName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ai-{0}-{1}', parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getLogAnalyticsWorkspaceName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('law-{0}-{1}', parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
           "parameters": {
             "environment": {
               "type": "string",
@@ -397,10 +724,10 @@
             "retentionInDays": 30
           },
           "resources": {
-            "law": {
+            "logAnalyticsWorkspace": {
               "type": "Microsoft.OperationalInsights/workspaces",
               "apiVersion": "2023-09-01",
-              "name": "[format('law-{0}-{1}', parameters('projectName'), parameters('environment'))]",
+              "name": "[__bicep.getLogAnalyticsWorkspaceName(parameters('projectName'), parameters('environment'))]",
               "location": "[resourceGroup().location]",
               "properties": {
                 "sku": {
@@ -410,16 +737,26 @@
                 "publicNetworkAccessForIngestion": "Enabled",
                 "publicNetworkAccessForQuery": "Enabled"
               }
+            },
+            "applicationInsights": {
+              "type": "Microsoft.Insights/components",
+              "apiVersion": "2020-02-02",
+              "name": "[__bicep.getApplicationInsightsName(parameters('projectName'), parameters('environment'))]",
+              "location": "[resourceGroup().location]",
+              "kind": "web",
+              "properties": {
+                "Application_Type": "web",
+                "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', __bicep.getLogAnalyticsWorkspaceName(parameters('projectName'), parameters('environment')))]"
+              },
+              "dependsOn": [
+                "logAnalyticsWorkspace"
+              ]
             }
           },
           "outputs": {
-            "logAnalyticsWorkspaceName": {
-              "type": "string",
-              "value": "[format('law-{0}-{1}', parameters('projectName'), parameters('environment'))]"
-            },
             "logAnalyticsWorkspaceId": {
               "type": "string",
-              "value": "[resourceId('Microsoft.OperationalInsights/workspaces', format('law-{0}-{1}', parameters('projectName'), parameters('environment')))]"
+              "value": "[resourceId('Microsoft.OperationalInsights/workspaces', __bicep.getLogAnalyticsWorkspaceName(parameters('projectName'), parameters('environment')))]"
             }
           }
         }
@@ -431,8 +768,8 @@
     "apps": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "apps",
-      "resourceGroup": "[format('rg-{0}-apps-{1}', parameters('projectName'), parameters('environment'))]",
+      "name": "infra-apps",
+      "resourceGroup": "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
@@ -445,23 +782,104 @@
           "projectName": {
             "value": "[parameters('projectName')]"
           },
-          "uniqueSuffix": {
-            "value": "[variables('uniqueSuffix')]"
-          },
           "logAnalyticsWorkspaceId": {
             "value": "[reference('monitor').outputs.logAnalyticsWorkspaceId.value]"
           }
         },
         "template": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
           "contentVersion": "1.0.0.0",
           "metadata": {
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "2828145367462136472"
+              "templateHash": "4820828572776160796"
             }
           },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getContainerAppEnvironmentName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('cae-{0}-{1}', parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getContainerRegistryName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('acr{0}{1}{2}', parameters('projectName'), parameters('environment'), substring(_1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')), 0, 5))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
           "parameters": {
             "environment": {
               "type": "string",
@@ -482,12 +900,6 @@
                 "description": "Project name, shortened for resource naming."
               }
             },
-            "uniqueSuffix": {
-              "type": "string",
-              "metadata": {
-                "description": "Unique suffix for globally unique naming."
-              }
-            },
             "logAnalyticsWorkspaceId": {
               "type": "string",
               "metadata": {
@@ -495,11 +907,11 @@
               }
             }
           },
-          "resources": [
-            {
+          "resources": {
+            "containerRegistry": {
               "type": "Microsoft.ContainerRegistry/registries",
               "apiVersion": "2023-11-01-preview",
-              "name": "[format('acr{0}{1}{2}', parameters('projectName'), parameters('environment'), substring(parameters('uniqueSuffix'), 0, 5))]",
+              "name": "[__bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment'))]",
               "location": "[resourceGroup().location]",
               "sku": {
                 "name": "Basic"
@@ -510,10 +922,10 @@
                 "networkRuleBypassOptions": "AzureServices"
               }
             },
-            {
+            "containerAppEnvironment": {
               "type": "Microsoft.App/managedEnvironments",
               "apiVersion": "2024-03-01",
-              "name": "[format('cae-{0}-{1}', parameters('projectName'), parameters('environment'))]",
+              "name": "[__bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment'))]",
               "location": "[resourceGroup().location]",
               "properties": {
                 "appLogsConfiguration": {
@@ -525,15 +937,11 @@
                 }
               }
             }
-          ],
+          },
           "outputs": {
-            "containerRegistryName": {
-              "type": "string",
-              "value": "[format('acr{0}{1}{2}', parameters('projectName'), parameters('environment'), substring(parameters('uniqueSuffix'), 0, 5))]"
-            },
             "containerAppEnvironmentId": {
               "type": "string",
-              "value": "[resourceId('Microsoft.App/managedEnvironments', format('cae-{0}-{1}', parameters('projectName'), parameters('environment')))]"
+              "value": "[resourceId('Microsoft.App/managedEnvironments', __bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment')))]"
             }
           }
         }
@@ -546,19 +954,19 @@
     "admin": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "admin",
-      "resourceGroup": "[format('rg-{0}-shared-{1}', parameters('projectName'), parameters('environment'))]",
+      "name": "infra-admin",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
         },
         "mode": "Incremental",
         "parameters": {
-          "keyVaultName": {
-            "value": "[reference('keyvault').outputs.keyVaultName.value]"
+          "environment": {
+            "value": "[parameters('environment')]"
           },
-          "serviceBusName": {
-            "value": "[reference('servicebus').outputs.serviceBusName.value]"
+          "projectName": {
+            "value": "[parameters('projectName')]"
           },
           "adminPrincipalId": {
             "value": "[parameters('adminPrincipalId')]"
@@ -569,25 +977,120 @@
         },
         "template": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
           "contentVersion": "1.0.0.0",
           "metadata": {
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "17660304737252284969"
+              "templateHash": "6898896932854232142"
             }
           },
-          "parameters": {
-            "keyVaultName": {
-              "type": "string",
-              "metadata": {
-                "description": "Name of the Key Vault for admin access."
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getKeyVaultName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('kv-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getServiceBusName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../helpers/naming.bicep"
+                    }
+                  }
+                }
               }
             },
-            "serviceBusName": {
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "parameters": {
+            "environment": {
               "type": "string",
+              "allowedValues": [
+                "dev",
+                "prod"
+              ],
               "metadata": {
-                "description": "Name of the Service Bus namespace."
+                "description": "Environment name, used as the name suffix."
+              }
+            },
+            "projectName": {
+              "type": "string",
+              "allowedValues": [
+                "so"
+              ],
+              "metadata": {
+                "description": "Project name, shortened for resource naming."
               }
             },
             "adminPrincipalId": {
@@ -606,34 +1109,46 @@
           "variables": {
             "secretsOfficerRoleId": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7"
           },
-          "resources": [
-            {
+          "resources": {
+            "keyVault": {
+              "existing": true,
+              "type": "Microsoft.KeyVault/vaults",
+              "apiVersion": "2023-07-01",
+              "name": "[__bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "keyVaultSecretsOfficerRoleAssignment": {
               "type": "Microsoft.Authorization/roleAssignments",
               "apiVersion": "2022-04-01",
-              "scope": "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]",
-              "name": "[guid(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), parameters('adminPrincipalId'), variables('secretsOfficerRoleId'))]",
+              "scope": "[resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('adminPrincipalId'), variables('secretsOfficerRoleId'))]",
               "properties": {
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('secretsOfficerRoleId'))]",
                 "principalId": "[parameters('adminPrincipalId')]",
                 "principalType": "User"
               }
             },
-            {
+            "serviceBusNamespace": {
+              "existing": true,
+              "type": "Microsoft.ServiceBus/namespaces",
+              "apiVersion": "2024-01-01",
+              "name": "[__bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "serviceBusAdminRoleAssignments": {
               "copy": {
-                "name": "adminServiceBusRoleAssignments",
+                "name": "serviceBusAdminRoleAssignments",
                 "count": "[length(parameters('serviceBusAdminAssignments'))]"
               },
               "type": "Microsoft.Authorization/roleAssignments",
               "apiVersion": "2022-04-01",
-              "scope": "[resourceId('Microsoft.ServiceBus/namespaces', parameters('serviceBusName'))]",
-              "name": "[guid(resourceId('Microsoft.ServiceBus/namespaces', parameters('serviceBusName')), parameters('serviceBusAdminAssignments')[copyIndex()].principalId, parameters('serviceBusAdminAssignments')[copyIndex()].roleDefinitionId)]",
+              "scope": "[resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('serviceBusAdminAssignments')[copyIndex()].principalId, parameters('serviceBusAdminAssignments')[copyIndex()].roleDefinitionId)]",
               "properties": {
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', parameters('serviceBusAdminAssignments')[copyIndex()].roleDefinitionId)]",
                 "principalId": "[parameters('serviceBusAdminAssignments')[copyIndex()].principalId]",
                 "principalType": "User"
               }
             }
-          ]
+          }
         }
       },
       "dependsOn": [
@@ -645,29 +1160,9 @@
     }
   },
   "outputs": {
-    "resourceGroupNames": {
-      "type": "array",
-      "value": "[reference('resourceGroups').outputs.rgNames.value]"
-    },
-    "keyVaultName": {
-      "type": "string",
-      "value": "[reference('keyvault').outputs.keyVaultName.value]"
-    },
-    "serviceBusName": {
-      "type": "string",
-      "value": "[reference('servicebus').outputs.serviceBusName.value]"
-    },
-    "logAnalyticsWorkspaceName": {
-      "type": "string",
-      "value": "[reference('monitor').outputs.logAnalyticsWorkspaceName.value]"
-    },
     "logAnalyticsWorkspaceId": {
       "type": "string",
       "value": "[reference('monitor').outputs.logAnalyticsWorkspaceId.value]"
-    },
-    "containerRegistryName": {
-      "type": "string",
-      "value": "[reference('apps').outputs.containerRegistryName.value]"
     },
     "containerAppEnvironmentId": {
       "type": "string",
