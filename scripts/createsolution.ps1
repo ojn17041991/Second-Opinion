@@ -95,6 +95,23 @@ function Rename-TemplateItems {
         ForEach-Object { Rename-Item $_.FullName $_.Name.Replace($TemplateName, $Name) }
 }
 
+function ConvertTo-ServicesJson {
+    param([Parameter(Mandatory)]$Services)
+
+    $entries = foreach ($service in $Services.services) {
+        $ingress = ([bool]$service.externalIngress).ToString().ToLowerInvariant()
+        @(
+            '        {'
+            "            `"name`": `"$($service.name)`","
+            "            `"type`": `"$($service.type)`","
+            "            `"externalIngress`": $ingress"
+            '        }'
+        ) -join "`n"
+    }
+
+    return "{`n    `"services`": [`n" + ($entries -join ",`n") + "`n    ]`n}"
+}
+
 function Add-ServiceEntry {
     param(
         [Parameter(Mandatory)][string]$Name,
@@ -108,7 +125,7 @@ function Add-ServiceEntry {
         type            = $Type
         externalIngress = $ServiceTypes[$Type].ExternalIngress
     }
-    [System.IO.File]::WriteAllText($ServicesFile, ($Services | ConvertTo-Json -Depth 10), $encoding)
+    [System.IO.File]::WriteAllText($ServicesFile, (ConvertTo-ServicesJson -Services $Services), $encoding)
 }
 
 $type = Read-ServiceType
