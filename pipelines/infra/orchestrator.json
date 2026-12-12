@@ -462,15 +462,11 @@
                     {
                       "type": "string",
                       "name": "subscriptionName"
-                    },
-                    {
-                      "type": "string",
-                      "name": "environment"
                     }
                   ],
                   "output": {
                     "type": "string",
-                    "value": "[format('sbts-{0}-{1}-{2}-{3}', parameters('projectName'), parameters('topicName'), parameters('subscriptionName'), parameters('environment'))]"
+                    "value": "[format('sbts-{0}-{1}-{2}', parameters('projectName'), parameters('topicName'), parameters('subscriptionName'))]"
                   },
                   "metadata": {
                     "__bicep_imported_from!": {
@@ -487,15 +483,11 @@
                     {
                       "type": "string",
                       "name": "topicName"
-                    },
-                    {
-                      "type": "string",
-                      "name": "environment"
                     }
                   ],
                   "output": {
                     "type": "string",
-                    "value": "[format('sbt-{0}-{1}-{2}', parameters('projectName'), parameters('topicName'), parameters('environment'))]"
+                    "value": "[format('sbt-{0}-{1}', parameters('projectName'), parameters('topicName'))]"
                   },
                   "metadata": {
                     "__bicep_imported_from!": {
@@ -566,7 +558,7 @@
                 ]
               }
             ],
-            "topicNames": "[map(variables('topics'), lambda('topic', __bicep.getServiceBusTopicName(parameters('projectName'), lambdaVariables('topic').name, parameters('environment'))))]",
+            "topicNames": "[map(variables('topics'), lambda('topic', __bicep.getServiceBusTopicName(parameters('projectName'), lambdaVariables('topic').name)))]",
             "subscriptions": "[flatten(map(range(0, length(variables('topics'))), lambda('i', map(variables('topics')[lambdaVariables('i')].subscriptions, lambda('s', createObject('topicIndex', lambdaVariables('i'), 'topic', variables('topics')[lambdaVariables('i')].name, 'subscription', lambdaVariables('s')))))))]"
           },
           "resources": {
@@ -604,7 +596,7 @@
               },
               "type": "Microsoft.ServiceBus/namespaces/topics/subscriptions",
               "apiVersion": "2024-01-01",
-              "name": "[format('{0}/{1}/{2}', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')), variables('topicNames')[variables('subscriptions')[copyIndex()].topicIndex], __bicep.getServiceBusSubscriptionName(parameters('projectName'), variables('subscriptions')[copyIndex()].topic, variables('subscriptions')[copyIndex()].subscription, parameters('environment')))]",
+              "name": "[format('{0}/{1}/{2}', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')), variables('topicNames')[variables('subscriptions')[copyIndex()].topicIndex], __bicep.getServiceBusSubscriptionName(parameters('projectName'), variables('subscriptions')[copyIndex()].topic, variables('subscriptions')[copyIndex()].subscription))]",
               "properties": {
                 "maxDeliveryCount": 3,
                 "deadLetteringOnMessageExpiration": true,

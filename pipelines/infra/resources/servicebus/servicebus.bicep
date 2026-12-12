@@ -21,7 +21,7 @@ var topics array = [
 ]
 
 @description('Generated topic names, in the same order as the topic definitions.')
-var topicNames = map(topics, topic => getServiceBusTopicName(projectName, topic.name, environment))
+var topicNames = map(topics, topic => getServiceBusTopicName(projectName, topic.name))
 
 @description('Flattened array of topic-subscription pairs for iteration.')
 var subscriptions = flatten(map(range(0, length(topics)), i =>
@@ -53,7 +53,7 @@ resource serviceBusTopics 'Microsoft.ServiceBus/namespaces/topics@2024-01-01' = 
 
 resource serviceBusSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2024-01-01' = [for s in subscriptions: {
   parent: serviceBusTopics[s.topicIndex]
-  name: getServiceBusSubscriptionName(projectName, s.topic, s.subscription, environment)
+  name: getServiceBusSubscriptionName(projectName, s.topic, s.subscription)
   properties: {
     maxDeliveryCount: 3
     deadLetteringOnMessageExpiration: true

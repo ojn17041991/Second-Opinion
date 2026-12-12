@@ -18,12 +18,12 @@ func getServiceBusName(subscriptionId string, projectName string, environment st
   'sb-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
 
 @export()
-func getServiceBusTopicName(projectName string, topicName string, environment string) string =>
-  'sbt-${projectName}-${topicName}-${environment}'
+func getServiceBusTopicName(projectName string, topicName string) string =>
+  'sbt-${projectName}-${topicName}'
 
 @export()
-func getServiceBusSubscriptionName(projectName string, topicName string, subscriptionName string, environment string) string =>
-  'sbts-${projectName}-${topicName}-${subscriptionName}-${environment}'
+func getServiceBusSubscriptionName(projectName string, topicName string, subscriptionName string) string =>
+  'sbts-${projectName}-${topicName}-${subscriptionName}'
 
 @export()
 func getKeyVaultName(subscriptionId string, projectName string, environment string) string =>
