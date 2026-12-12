@@ -1,13 +1,17 @@
 using Contracts.Ai;
 using Messaging.ServiceBus.Abstractions;
+using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Implementations;
 
-public class AiPromptResponseHandler : BaseMessageHandler<PromptResponse>
+public class AiPromptResponseHandler(ILogger<AiPromptResponseHandler> logger) : BaseMessageHandler<PromptResponse>
 {
     public override Task HandleAsync(PromptResponse message, CancellationToken cancellationToken)
     {
-        // TODO: Generate the report from the prompt response.
+        logger.LogInformation(
+            "Received prompt response event with {AgentResponseCount} agent responses.",
+            message.Responses.Count);
+
         return Task.CompletedTask;
     }
 }
