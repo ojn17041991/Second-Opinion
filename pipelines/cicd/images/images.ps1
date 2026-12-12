@@ -1,10 +1,12 @@
 param(
+	[Parameter(Mandatory = $true)]
+	[ValidatePattern('^[a-zA-Z0-9]{5,50}$')]
+	[string]$registryName,
 	[string]$servicesFile = "pipelines/cicd/services.json",
 	[string]$tag = 'latest'
 )
 
-# OJN: Replace the hard-coded registry with a shared naming or configuration mechanism later.
-$registry = 'acrsodevpxnvm.azurecr.io'
+$registry = "${registryName}.azurecr.io"
 
 $repoRoot = & git rev-parse --show-toplevel 2>$null
 if (-not $repoRoot -or $LASTEXITCODE -ne 0) {
