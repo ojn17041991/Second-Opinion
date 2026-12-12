@@ -1,0 +1,39 @@
+name: Unit tests
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          $projects = @(Get-ChildItem -Path src -Recurse -File -Filter '*.UnitTests.csproj' | Sort-Object FullName)
+          if ($projects.Count -eq 0) {
+            throw 'No unit test projects were found.'
+          }
+
+          $failed = @()
+          foreach ($project in $projects) {
+            Write-Host "Running tests: $($project.FullName)"
+            dotnet test $project.FullName --configuration Release
+            if ($LASTEXITCODE -ne 0) {
+              $failed += $project.FullName
+            }
+          }
+
+          if ($failed.Count -gt 0) {
+            throw "Unit tests failed for: $($failed -join ', ')"
+          }
