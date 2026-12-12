@@ -44,6 +44,7 @@ builder.Services.AddAiAgentOptions(builder.Configuration);
 builder.Services.AddAiClaudeAgent(builder.Configuration);
 builder.Services.AddAiGeminiAgent(builder.Configuration);
 builder.Services.AddAiGptAgent(builder.Configuration);
+builder.Services.AddAiServiceBusOptions(builder.Configuration);
 builder.Services.AddExceptionHandling();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
@@ -52,6 +53,7 @@ builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 
 builder.Services.AddScoped<IAiAgentFactory, AiAgentFactory>();
 builder.Services.AddScoped<IAiPromptOrchestrator, AiPromptOrchestrator>();
+builder.Services.AddScoped<IAiPromptResponsePublisher, AiPromptResponsePublisher>();
 
 var app = builder.Build();
 

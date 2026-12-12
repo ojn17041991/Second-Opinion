@@ -31,6 +31,22 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddAiServiceBusOptions(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var section = configuration.GetSection(AiServiceBusOptions.SectionName);
+        section.ValidateConfigurationSection();
+        section.ValidateConfigurationProperties<AiServiceBusOptions>();
+
+        services
+            .AddOptions<AiServiceBusOptions>()
+            .Configure(section.Bind)
+            .ValidateOnStart();
+
+        return services;
+    }
+
     public static IServiceCollection AddAiGptAgent(
         this IServiceCollection services,
         IConfiguration configuration)
