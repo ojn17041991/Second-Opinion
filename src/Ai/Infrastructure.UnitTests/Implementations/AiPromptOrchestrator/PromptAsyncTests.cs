@@ -131,8 +131,44 @@ public class PromptAsyncTests
         Assert.Same(request, factory.Request);
     }
 
-    private static Sut BuildOrchestrator(IAiAgentFactory factory) =>
-        new(factory, NullLogger<Sut>.Instance);
+    [Fact]
+    public async Task PromptAsync_ValidRequest_PublishesReturnedResponse()
+    {
+        // Arrange
+        var publisher = new FakeAiPromptResponsePublisher();
+        var orchestrator = BuildOrchestrator(
+            new FakeAiAgentFactory(new FakeAiAgent(AiModel.Claude, "claude reply")),
+            publisher);
+
+        // Act
+        var result = await orchestrator.PromptAsync(BuildRequest());
+
+        // Assert
+        Assert.Same(result, publisher.PublishedResponse);
+    }
+
+    [Fact]
+    public async Task PromptAsync_MultipleAgents_PublishesSingleResponseWithAllAgentResponses()
+    {
+        // Arrange
+        var publisher = new FakeAiPromptResponsePublisher();
+        var orchestrator = BuildOrchestrator(
+            new FakeAiAgentFactory(
+                new FakeAiAgent(AiModel.Claude, "claude reply"),
+                new FakeAiAgent(AiModel.Gpt, "gpt reply")),
+            publisher);
+
+        // Act
+        await orchestrator.PromptAsync(BuildRequest());
+
+        // Assert
+        Assert.Equal(2, publisher.PublishedResponse!.Responses.Count);
+    }
+
+    private static Sut BuildOrchestrator(
+        IAiAgentFactory factory,
+        IAiPromptResponsePublisher? publisher = null) =>
+        new(factory, publisher ?? new FakeAiPromptResponsePublisher(), NullLogger<Sut>.Instance);
 
     private static PromptRequest BuildRequest() =>
         new() { Prompt = Prompt, Models = new HashSet<AiModel> { AiModel.Claude } };
@@ -145,6 +181,17 @@ public class PromptAsyncTests
         {
             Request = request;
             return agents;
+        }
+    }
+
+    private sealed class FakeAiPromptResponsePublisher : IAiPromptResponsePublisher
+    {
+        public PromptResponse? PublishedResponse { get; private set; }
+
+        public Task PublishAsync(PromptResponse response)
+        {
+            PublishedResponse = response;
+            return Task.CompletedTask;
         }
     }
 }
