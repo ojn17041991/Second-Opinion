@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-import { getContainerAppEnvironmentName, getApplicationInsightsName, getMonitorName } from '../../helpers/naming.bicep'
+import { getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getServiceBusNamespace, getKeyVaultName } from '../../helpers/naming.bicep'
 
 @allowed(['dev', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -16,8 +16,19 @@ param tag string = 'latest'
 @description('Service definitions loaded from services.json file.')
 var services = json(loadTextContent('../services.json')).services
 
+@description('Internal addresses of API services in the Container Apps environment.')
+var apiServiceEnvironmentVariables = map(filter(services, service => service.type == 'api' && !service.externalIngress), service => {
+  name: getApiServiceEnvironmentVariableName(service.name)
+  value: getInternalContainerAppUrl(projectName, service.name, environment, containerAppEnvironment.properties.defaultDomain)
+})
+
 resource containerAppEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: getContainerAppEnvironmentName(projectName, environment)
+}
+
+resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
+  name: getKeyVaultName(subscription().id, projectName, environment)
+  scope: resourceGroup(getSharedName(projectName, environment))
 }
 
 resource applicationInsights 'Microsoft.Insights/components@2020-02-02' existing = {
@@ -35,6 +46,9 @@ module service './service/apps.bicep' = [for service in services: {
 		externalIngress: service.externalIngress
 		containerAppEnvironmentId: containerAppEnvironment.id
 		applicationInsightsConnectionString: applicationInsights.properties.ConnectionString
+		serviceBusNamespace: getServiceBusNamespace(subscription().id, projectName, environment)
+		keyVaultUrl: keyVault.properties.vaultUri
+		apiServiceEnvironmentVariables: apiServiceEnvironmentVariables
 		tag: tag
   }
 }]

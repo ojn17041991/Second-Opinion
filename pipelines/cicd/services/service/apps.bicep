@@ -27,6 +27,18 @@ param containerAppEnvironmentId string
 @description('Connection string of the shared Application Insights component.')
 param applicationInsightsConnectionString string
 
+@description('Fully qualified namespace of the shared Service Bus.')
+param serviceBusNamespace string
+
+@description('URL of the shared Key Vault.')
+param keyVaultUrl string
+
+@description('Internal addresses of API services in the Container Apps environment.')
+param apiServiceEnvironmentVariables {
+  name: string
+  value: string
+}[]
+
 @description('Container image tag to deploy.')
 param tag string = 'latest'
 
@@ -110,7 +122,7 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
         {
           image: containerImage
           name: getContainerName(projectName, serviceName)
-          env: [
+          env: concat([
             {
               name: 'Azure__ManagedIdentity__ClientId'
               value: managedIdentity.properties.clientId
@@ -119,7 +131,15 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
               name: 'ApplicationInsights__ConnectionString'
               secretRef: 'appinsights-connection-string'
             }
-          ]
+            {
+              name: 'Messaging__ServiceBus__FullyQualifiedNamespace'
+              value: serviceBusNamespace
+            }
+            {
+              name: 'Secrets__KeyVault__Url'
+              value: keyVaultUrl
+            }
+          ], apiServiceEnvironmentVariables)
           resources: {
             cpu: 1
             memory: '2Gi'

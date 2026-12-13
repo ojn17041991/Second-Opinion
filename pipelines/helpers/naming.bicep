@@ -18,6 +18,10 @@ func getServiceBusName(subscriptionId string, projectName string, environment st
   'sb-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
 
 @export()
+func getServiceBusNamespace(subscriptionId string, projectName string, environment string) string =>
+  '${getServiceBusName(subscriptionId, projectName, environment)}.servicebus.windows.net'
+
+@export()
 func getServiceBusTopicName(projectName string, topicName string) string =>
   'sbt-${projectName}-${topicName}'
 
@@ -52,6 +56,14 @@ func getManagedIdentityName(projectName string, serviceName string, environment 
 @export()
 func getContainerAppName(projectName string, serviceName string, environment string) string =>
   'ca-${projectName}-${toLower(serviceName)}-${environment}'
+
+@export()
+func getApiServiceEnvironmentVariableName(serviceName string) string =>
+  'Services__${serviceName}__BaseUrl'
+
+@export()
+func getInternalContainerAppUrl(projectName string, serviceName string, environment string, defaultDomain string) string =>
+  'https://${getContainerAppName(projectName, serviceName, environment)}.internal.${defaultDomain}'
 
 @export()
 func getContainerName(projectName string, serviceName string) string =>
