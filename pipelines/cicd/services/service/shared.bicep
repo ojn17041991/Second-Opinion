@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-import { getServiceBusName } from '../../../helpers/naming.bicep'
+import { getKeyVaultName, getServiceBusName } from '../../../helpers/naming.bicep'
 
 @allowed(['dev', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -17,11 +17,28 @@ param principalId string
 @description('Type of service being deployed.')
 param serviceType string
 
+@description('Role definition ID for Key Vault Secrets User.')
+var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6'
+
 @description('Role definition ID for Service Bus Data Sender.')
 var serviceBusDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
 
 @description('Role definition ID for Service Bus Data Receiver.')
 var serviceBusDataReceiverRoleId = '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
+
+resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
+  name: getKeyVaultName(subscription().id, projectName, environment)
+}
+
+resource keyVaultSecretsUserRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(keyVault.id, principalId, keyVaultSecretsUserRoleId)
+  scope: keyVault
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', keyVaultSecretsUserRoleId)
+    principalId: principalId
+    principalType: 'ServicePrincipal'
+  }
+}
 
 resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2024-01-01' existing = {
   name: getServiceBusName(subscription().id, projectName, environment)
