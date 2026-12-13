@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "996840638869074831"
+      "templateHash": "17484599652797236045"
     }
   },
   "functions": [
@@ -83,7 +83,7 @@
     "environment": {
       "type": "string",
       "allowedValues": [
-        "dev",
+        "pre",
         "prod"
       ],
       "metadata": {
@@ -139,7 +139,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "14157979521831272638"
+              "templateHash": "12413782425080871855"
             }
           },
           "functions": [
@@ -216,7 +216,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
-                "dev",
+                "pre",
                 "prod"
               ],
               "metadata": {
@@ -281,7 +281,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "14110725037033988071"
+              "templateHash": "9714834378411581757"
             }
           },
           "functions": [
@@ -350,7 +350,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
-                "dev",
+                "pre",
                 "prod"
               ],
               "metadata": {
@@ -417,7 +417,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "2714366848225983016"
+              "templateHash": "16543848914951096777"
             }
           },
           "functions": [
@@ -532,7 +532,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
-                "dev",
+                "pre",
                 "prod"
               ],
               "metadata": {
@@ -639,7 +639,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "11009906535365728483"
+              "templateHash": "2860366462467638749"
             }
           },
           "functions": [
@@ -695,7 +695,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
-                "dev",
+                "pre",
                 "prod"
               ],
               "metadata": {
@@ -786,7 +786,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "4820828572776160796"
+              "templateHash": "6279727785154400439"
             }
           },
           "functions": [
@@ -876,7 +876,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
-                "dev",
+                "pre",
                 "prod"
               ],
               "metadata": {
@@ -975,7 +975,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "6898896932854232142"
+              "templateHash": "15315678606078823852"
             }
           },
           "functions": [
@@ -1069,7 +1069,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
-                "dev",
+                "pre",
                 "prod"
               ],
               "metadata": {

@@ -4,8 +4,8 @@
 
 ###### Preview
 
-`az deployment group what-if --resource-group rg-so-apps-dev --template-file pipelines/cicd/services/orchestrator.bicep --parameters environment=dev projectName=so tag=latest`
+`az deployment group what-if --resource-group rg-so-apps-pre --template-file pipelines/cicd/services/orchestrator.bicep --parameters environment=pre projectName=so tag=latest`
 
 ###### Deploy
 
-`az deployment group create --resource-group rg-so-apps-dev --template-file pipelines/cicd/services/orchestrator.bicep --parameters environment=dev projectName=so tag=latest`
+`az deployment group create --resource-group rg-so-apps-pre --template-file pipelines/cicd/services/orchestrator.bicep --parameters environment=pre projectName=so tag=latest`

@@ -1,5 +1,5 @@
 using 'orchestrator.bicep'
 
-param environment = 'dev'
+param environment = 'pre'
 param projectName = 'so'
 param tag = 'latest'

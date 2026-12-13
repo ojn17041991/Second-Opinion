@@ -2,7 +2,7 @@ targetScope = 'subscription'
 
 import { getSharedName, getAppsName, getMonitorName } from '../helpers/naming.bicep'
 
-@allowed(['dev', 'prod'])
+@allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
 param environment string
 
