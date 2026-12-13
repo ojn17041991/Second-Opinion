@@ -11,7 +11,7 @@ namespace Infrastructure.Ai.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Binds and validates AiHttpOptions from the Gateway:Http:Ai configuration section at startup.
+    /// Binds and validates AiHttpOptions from the Services:Ai configuration section at startup.
     /// </summary>
     /// <param name="services">The service collection to add the options to.</param>
     /// <param name="configuration">The configuration containing the AiHttpOptions section.</param>

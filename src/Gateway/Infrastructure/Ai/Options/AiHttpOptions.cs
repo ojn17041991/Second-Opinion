@@ -8,7 +8,7 @@
         /// <summary>
         /// Configuration section path for AI HTTP settings.
         /// </summary>
-        public const string SectionName = "Gateway:Http:Ai";
+        public const string SectionName = "Services:Ai";
 
         /// <summary>
         /// Gets or sets the absolute base URL of the AI service.

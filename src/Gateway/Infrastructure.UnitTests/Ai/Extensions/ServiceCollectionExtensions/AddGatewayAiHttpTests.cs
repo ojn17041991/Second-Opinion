@@ -53,6 +53,29 @@ public class AddGatewayAiHttpTests
     }
 
     [Fact]
+    public void AddGatewayAiHttp_SharedServiceUrlOverride_UsesOverrideAndKeepsPromptEndpoint()
+    {
+        var services = new ServiceCollection();
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Services:Ai:BaseUrl"] = "https://default.example.com/",
+                ["Services:Ai:PromptEndpoint"] = "api/prompt"
+            })
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Services:Ai:BaseUrl"] = "https://internal.example.com/"
+            })
+            .Build();
+
+        services.AddGatewayAiHttp(configuration);
+        var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiHttpOptions>>().Value;
+
+        Assert.Equal("https://internal.example.com/", options.BaseUrl);
+        Assert.Equal("api/prompt", options.PromptEndpoint);
+    }
+
+    [Fact]
     public void AddGatewayAiHttp_MissingSection_ThrowsInvalidOperationException()
     {
         // Arrange
@@ -94,8 +117,8 @@ public class AddGatewayAiHttpTests
     private static IConfiguration BuildValidConfiguration(string? baseUrl = "https://ai.example.com/", string? promptEndpoint = "prompt") =>
         BuildConfiguration(new Dictionary<string, string?>
         {
-            ["Gateway:Http:Ai:BaseUrl"] = baseUrl,
-            ["Gateway:Http:Ai:PromptEndpoint"] = promptEndpoint
+            ["Services:Ai:BaseUrl"] = baseUrl,
+            ["Services:Ai:PromptEndpoint"] = promptEndpoint
         });
 
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values) =>
