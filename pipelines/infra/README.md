@@ -6,8 +6,9 @@
 
 ###### Preview
 
-`az deployment sub what-if --location uksouth --template-file pipelines/infra/orchestrator.bicep --parameters pipelines/infra/pre.bicepparam`
+`az deployment sub what-if --location uksouth --template-file pipelines/infra/orchestrator.bicep --parameters pipelines/infra/params/dev.bicepparam`
 
 ###### Deploy
 
-`az deployment sub create --location uksouth --template-file pipelines/infra/orchestrator.bicep --parameters pipelines/infra/pre.bicepparam`
+`az deployment sub create --location uksouth --template-file pipelines/infra/orchestrator.bicep --parameters pipelines/infra/params/dev.bicepparam`
+

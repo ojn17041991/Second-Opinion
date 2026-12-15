@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "17484599652797236045"
+      "templateHash": "16051025211792248843"
     }
   },
   "functions": [
@@ -83,6 +83,7 @@
     "environment": {
       "type": "string",
       "allowedValues": [
+        "dev",
         "pre",
         "prod"
       ],
@@ -97,6 +98,18 @@
       ],
       "metadata": {
         "description": "Project name, shortened for resource naming."
+      }
+    },
+    "shared": {
+      "type": "bool",
+      "metadata": {
+        "description": "Whether to deploy shared resources."
+      }
+    },
+    "appsAndMonitoring": {
+      "type": "bool",
+      "metadata": {
+        "description": "Whether to deploy application and monitoring resources."
       }
     },
     "adminPrincipalId": {
@@ -129,6 +142,12 @@
           },
           "projectName": {
             "value": "[parameters('projectName')]"
+          },
+          "shared": {
+            "value": "[parameters('shared')]"
+          },
+          "appsAndMonitoring": {
+            "value": "[parameters('appsAndMonitoring')]"
           }
         },
         "template": {
@@ -139,7 +158,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "12413782425080871855"
+              "templateHash": "1512890479021219233"
             }
           },
           "functions": [
@@ -216,6 +235,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
+                "dev",
                 "pre",
                 "prod"
               ],
@@ -231,14 +251,22 @@
               "metadata": {
                 "description": "Project name, shortened for resource naming."
               }
+            },
+            "shared": {
+              "type": "bool",
+              "metadata": {
+                "description": "Whether to create the shared resource group."
+              }
+            },
+            "appsAndMonitoring": {
+              "type": "bool",
+              "metadata": {
+                "description": "Whether to create the application and monitoring resource groups."
+              }
             }
           },
           "variables": {
-            "resourceGroupNames": [
-              "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
-              "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
-              "[__bicep.getMonitorName(parameters('projectName'), parameters('environment'))]"
-            ]
+            "resourceGroupNames": "[concat(if(parameters('shared'), createArray(__bicep.getSharedName(parameters('projectName'), parameters('environment'))), createArray()), if(parameters('appsAndMonitoring'), createArray(__bicep.getAppsName(parameters('projectName'), parameters('environment')), __bicep.getMonitorName(parameters('projectName'), parameters('environment'))), createArray()))]"
           },
           "resources": {
             "resourceGroups": {
@@ -256,6 +284,7 @@
       }
     },
     "keyvault": {
+      "condition": "[parameters('shared')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "infra-keyvault",
@@ -281,7 +310,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "9714834378411581757"
+              "templateHash": "15693936343012432572"
             }
           },
           "functions": [
@@ -350,6 +379,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
+                "dev",
                 "pre",
                 "prod"
               ],
@@ -392,6 +422,7 @@
       ]
     },
     "servicebus": {
+      "condition": "[parameters('shared')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "infra-servicebus",
@@ -417,7 +448,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "16543848914951096777"
+              "templateHash": "1118162708052102264"
             }
           },
           "functions": [
@@ -532,6 +563,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
+                "dev",
                 "pre",
                 "prod"
               ],
@@ -614,6 +646,7 @@
       ]
     },
     "monitor": {
+      "condition": "[parameters('appsAndMonitoring')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "infra-monitor",
@@ -639,7 +672,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "2860366462467638749"
+              "templateHash": "14876374500377863230"
             }
           },
           "functions": [
@@ -695,6 +728,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
+                "dev",
                 "pre",
                 "prod"
               ],
@@ -758,6 +792,7 @@
       ]
     },
     "apps": {
+      "condition": "[parameters('appsAndMonitoring')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "infra-apps",
@@ -786,7 +821,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "6279727785154400439"
+              "templateHash": "5616505974689253021"
             }
           },
           "functions": [
@@ -876,6 +911,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
+                "dev",
                 "pre",
                 "prod"
               ],
@@ -944,6 +980,7 @@
       ]
     },
     "admin": {
+      "condition": "[parameters('shared')]",
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "infra-admin",
@@ -975,7 +1012,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "15315678606078823852"
+              "templateHash": "5054781467549104155"
             }
           },
           "functions": [
@@ -1069,6 +1106,7 @@
             "environment": {
               "type": "string",
               "allowedValues": [
+                "dev",
                 "pre",
                 "prod"
               ],
@@ -1144,9 +1182,7 @@
         }
       },
       "dependsOn": [
-        "apps",
         "keyvault",
-        "monitor",
         "servicebus"
       ]
     }
@@ -1154,11 +1190,13 @@
   "outputs": {
     "logAnalyticsWorkspaceId": {
       "type": "string",
-      "value": "[reference('monitor').outputs.logAnalyticsWorkspaceId.value]"
+      "nullable": true,
+      "value": "[if(parameters('appsAndMonitoring'), reference('monitor').outputs.logAnalyticsWorkspaceId.value, null())]"
     },
     "containerAppEnvironmentId": {
       "type": "string",
-      "value": "[reference('apps').outputs.containerAppEnvironmentId.value]"
+      "nullable": true,
+      "value": "[if(parameters('appsAndMonitoring'), reference('apps').outputs.containerAppEnvironmentId.value, null())]"
     }
   }
 }

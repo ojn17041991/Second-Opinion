@@ -2,7 +2,7 @@ targetScope = 'resourceGroup'
 
 import { getKeyVaultName, getServiceBusName } from '../../helpers/naming.bicep'
 
-@allowed(['pre', 'prod'])
+@allowed(['dev', 'pre', 'prod'])
 @description('Environment name, used as the name suffix.')
 param environment string
 

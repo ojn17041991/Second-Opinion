@@ -2,13 +2,19 @@ targetScope = 'subscription'
 
 import { getSharedName, getAppsName, getMonitorName } from '../helpers/naming.bicep'
 
-@allowed(['pre', 'prod'])
+@allowed(['dev', 'pre', 'prod'])
 @description('Environment name, used as the name suffix.')
 param environment string
 
 @allowed(['so'])
 @description('Project name, shortened for resource naming.')
 param projectName string
+
+@description('Whether to deploy shared resources.')
+param shared bool
+
+@description('Whether to deploy application and monitoring resources.')
+param appsAndMonitoring bool
 
 @description('Principal ID (user or service principal) for admin access to shared resources.')
 param adminPrincipalId string
@@ -21,10 +27,12 @@ module resourceGroups 'resources/resourcegroups/resourcegroups.bicep' = {
   params: {
     environment: environment
     projectName: projectName
+    shared: shared
+    appsAndMonitoring: appsAndMonitoring
   }
 }
 
-module keyvault 'resources/keyvault/keyvault.bicep' = {
+module keyvault 'resources/keyvault/keyvault.bicep' = if (shared) {
   name: 'infra-keyvault'
   scope: resourceGroup(getSharedName(projectName, environment))
   params: {
@@ -36,7 +44,7 @@ module keyvault 'resources/keyvault/keyvault.bicep' = {
   ]
 }
 
-module servicebus 'resources/servicebus/servicebus.bicep' = {
+module servicebus 'resources/servicebus/servicebus.bicep' = if (shared) {
   name: 'infra-servicebus'
   scope: resourceGroup(getSharedName(projectName, environment))
   params: {
@@ -48,7 +56,7 @@ module servicebus 'resources/servicebus/servicebus.bicep' = {
   ]
 }
 
-module monitor 'resources/apps/monitor.bicep' = {
+module monitor 'resources/apps/monitor.bicep' = if (appsAndMonitoring) {
   name: 'infra-monitor'
   scope: resourceGroup(getMonitorName(projectName, environment))
   params: {
@@ -60,20 +68,20 @@ module monitor 'resources/apps/monitor.bicep' = {
   ]
 }
 
-module apps 'resources/apps/apps.bicep' = {
+module apps 'resources/apps/apps.bicep' = if (appsAndMonitoring) {
   name: 'infra-apps'
   scope: resourceGroup(getAppsName(projectName, environment))
   params: {
     environment: environment
     projectName: projectName
-    logAnalyticsWorkspaceId: monitor.outputs.logAnalyticsWorkspaceId
+    logAnalyticsWorkspaceId: monitor!.outputs.logAnalyticsWorkspaceId
   }
   dependsOn: [
     resourceGroups
   ]
 }
 
-module admin 'rbac/admin.bicep' = {
+module admin 'rbac/admin.bicep' = if (shared) {
   name: 'infra-admin'
   scope: resourceGroup(getSharedName(projectName, environment))
   params: {
@@ -83,12 +91,10 @@ module admin 'rbac/admin.bicep' = {
     serviceBusAdminAssignments: serviceBusAdminAssignments
   }
   dependsOn: [
-    monitor
-    apps
     servicebus
     keyvault
   ]
 }
 
-output logAnalyticsWorkspaceId string = monitor.outputs.logAnalyticsWorkspaceId
-output containerAppEnvironmentId string = apps.outputs.containerAppEnvironmentId
+output logAnalyticsWorkspaceId string? = appsAndMonitoring ? monitor!.outputs.logAnalyticsWorkspaceId : null
+output containerAppEnvironmentId string? = appsAndMonitoring ? apps!.outputs.containerAppEnvironmentId : null
