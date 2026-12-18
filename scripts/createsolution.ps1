@@ -1,3 +1,14 @@
+<#
+.SYNOPSIS
+Creates a new API or worker service from a template.
+
+.DESCRIPTION
+Prompts for a service type and name, copies the matching template into src,
+and adds the service to pipelines\cicd\services.json.
+
+.EXAMPLE
+.\scripts\createsolution.ps1
+#>
 $ServiceTypes = @{
     worker = @{ Template = 'WorkerTemplate'; ExternalIngress = $false }
     api    = @{ Template = 'ApiTemplate'; ExternalIngress = $true }
