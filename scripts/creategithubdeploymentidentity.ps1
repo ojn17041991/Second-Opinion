@@ -14,7 +14,7 @@ Use the exact GitHub Environment name, including capitalization.
 #>
 $ErrorActionPreference = 'Stop'
 
-$Repository = 'ojn17041991/Second-Opinion'
+$Repository = 'ojn17041991@40460862/Second-Opinion@1404175401'
 $SubscriptionId = '4b3d0359-9e3b-4a16-ab8c-c3f872bc4f52'
 
 function Read-Environment {
