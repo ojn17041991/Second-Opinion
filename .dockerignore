@@ -1,0 +1,9 @@
+.git
+**/.vs
+**/bin
+**/obj
+**/TestResults
+**/*.UnitTests
+**/*.user
+**/.env
+**/*.env

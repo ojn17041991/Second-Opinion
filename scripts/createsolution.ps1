@@ -82,7 +82,7 @@ function Update-TemplateContent {
 
     $encoding = New-Object System.Text.UTF8Encoding($false)
     Get-ChildItem $Location -Recurse -File -Force |
-        Where-Object { $_.Extension -in '.cs', '.csproj', '.slnx', '.sln', '.json', '.md', '.props', '.targets', '.config' } |
+        Where-Object { $_.Extension -in '.cs', '.csproj', '.slnx', '.sln', '.json', '.md', '.props', '.targets', '.config' -or $_.Name -eq 'Dockerfile' } |
         ForEach-Object {
             $content = [System.IO.File]::ReadAllText($_.FullName)
             $updated = $content.Replace($TemplateName, $Name)
