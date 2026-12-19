@@ -1,4 +1,4 @@
-name: Deploy PROD infrastructure and images
+name: Deploy PROD infrastructure, images and services
 
 on:
   workflow_dispatch:
