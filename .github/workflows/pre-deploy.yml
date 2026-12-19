@@ -1,4 +1,4 @@
-name: Deploy PRE infrastructure
+name: Deploy PRE infrastructure and images
 
 on:
   push:

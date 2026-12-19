@@ -1,4 +1,4 @@
-name: Deploy infrastructure
+name: Deploy infrastructure and images
 
 on:
   workflow_call:
@@ -12,10 +12,12 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+  infrastructure:
     name: Deploy ${{ inputs.target_environment }} infrastructure
     runs-on: ubuntu-latest
     environment: ${{ inputs.target_environment }}
+    outputs:
+      registry_name: ${{ steps.deploy_infrastructure.outputs.registry_name }}
     permissions:
       contents: read
       id-token: write
@@ -77,8 +79,60 @@ jobs:
           fi
 
       - name: Deploy infrastructure
+        id: deploy_infrastructure
+        shell: bash
         run: |
-          az deployment sub create \
+          registry_name="$(az deployment sub create \
             --location uksouth \
             --template-file pipelines/infra/orchestrator.bicep \
-            --parameters "$BICEP_PARAMETER_FILE"
+            --parameters "$BICEP_PARAMETER_FILE" \
+            --query properties.outputs.containerRegistryName.value \
+            --output tsv)"
+
+          if [[ -z "$registry_name" ]]; then
+            echo "::error::The infrastructure deployment did not return a container registry name."
+            exit 1
+          fi
+
+          echo "registry_name=$registry_name" >> "$GITHUB_OUTPUT"
+
+  images:
+    name: Build and push ${{ inputs.target_environment }} images
+    needs: infrastructure
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target_environment }}
+    outputs:
+      tag: ${{ steps.image_tag.outputs.tag }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGISTRY_NAME: ${{ needs.infrastructure.outputs.registry_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign in to the container registry
+        shell: bash
+        run: az acr login --name "$REGISTRY_NAME"
+
+      - name: Build and push images
+        shell: pwsh
+        run: |
+          & ./pipelines/cicd/images/images.ps1 -RegistryName $env:REGISTRY_NAME
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Publish image tag
+        id: image_tag
+        shell: bash
+        run: |
+          tag="$(git rev-parse --verify HEAD)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"

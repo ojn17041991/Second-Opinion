@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "16051025211792248843"
+      "templateHash": "10576017829580740169"
     }
   },
   "functions": [
@@ -821,7 +821,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "5616505974689253021"
+              "templateHash": "5300265706006782586"
             }
           },
           "functions": [
@@ -970,6 +970,10 @@
             "containerAppEnvironmentId": {
               "type": "string",
               "value": "[resourceId('Microsoft.App/managedEnvironments', __bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment')))]"
+            },
+            "containerRegistryName": {
+              "type": "string",
+              "value": "[__bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment'))]"
             }
           }
         }
@@ -1197,6 +1201,11 @@
       "type": "string",
       "nullable": true,
       "value": "[if(parameters('appsAndMonitoring'), reference('apps').outputs.containerAppEnvironmentId.value, null())]"
+    },
+    "containerRegistryName": {
+      "type": "string",
+      "nullable": true,
+      "value": "[if(parameters('appsAndMonitoring'), reference('apps').outputs.containerRegistryName.value, null())]"
     }
   }
 }

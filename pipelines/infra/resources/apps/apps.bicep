@@ -41,3 +41,4 @@ resource containerAppEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' 
 }
 
 output containerAppEnvironmentId string = containerAppEnvironment.id
+output containerRegistryName string = containerRegistry.name

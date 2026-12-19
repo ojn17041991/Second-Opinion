@@ -98,3 +98,4 @@ module admin 'rbac/admin.bicep' = if (shared) {
 
 output logAnalyticsWorkspaceId string? = appsAndMonitoring ? monitor!.outputs.logAnalyticsWorkspaceId : null
 output containerAppEnvironmentId string? = appsAndMonitoring ? apps!.outputs.containerAppEnvironmentId : null
+output containerRegistryName string? = appsAndMonitoring ? apps!.outputs.containerRegistryName : null
