@@ -13,7 +13,7 @@ az acr login --name $registryName
 ###### Build and push
 
 ```powershell
-.\pipelines\cicd\images\images.ps1 -RegistryName $registryName -Tag latest
+.\pipelines\cicd\images\images.ps1 -RegistryName $registryName
 ```
 
-For CI, pass the commit SHA as the tag instead of `latest`.
+The script tags images with the checked-out commit SHA.

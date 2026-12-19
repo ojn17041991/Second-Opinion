@@ -10,8 +10,8 @@ param environment string
 @description('Project name, shortened for resource naming.')
 param projectName string
 
-@description('Container image tag to deploy.')
-param tag string = 'latest'
+@description('Container image tag to deploy. Must be supplied at deployment time.')
+param tag string = ''
 
 @description('Service definitions loaded from services.json file.')
 var services = json(loadTextContent('../services.json')).services

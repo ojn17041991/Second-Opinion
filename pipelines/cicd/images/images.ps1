@@ -2,8 +2,7 @@ param(
 	[Parameter(Mandatory = $true)]
 	[ValidatePattern('^[a-zA-Z0-9]{5,50}$')]
 	[string]$registryName,
-	[string]$servicesFile = "pipelines/cicd/services.json",
-	[string]$tag = 'latest'
+	[string]$servicesFile = "pipelines/cicd/services.json"
 )
 
 $registry = "${registryName}.azurecr.io"
@@ -11,6 +10,12 @@ $registry = "${registryName}.azurecr.io"
 $repoRoot = & git rev-parse --show-toplevel 2>$null
 if (-not $repoRoot -or $LASTEXITCODE -ne 0) {
 	Write-Error "Failed to find repository root using git. Ensure this script is run within a git repository."
+	exit 1
+}
+
+$tag = & git -C $repoRoot rev-parse --verify HEAD 2>$null
+if (-not $tag -or $LASTEXITCODE -ne 0) {
+	Write-Error "Failed to determine the current commit using git."
 	exit 1
 }
 

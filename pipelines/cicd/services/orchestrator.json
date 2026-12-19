@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "4798597842128755136"
+      "templateHash": "3461584939910024346"
     }
   },
   "functions": [
@@ -298,9 +298,9 @@
     },
     "tag": {
       "type": "string",
-      "defaultValue": "latest",
+      "defaultValue": "",
       "metadata": {
-        "description": "Container image tag to deploy."
+        "description": "Container image tag to deploy. Must be supplied at deployment time."
       }
     }
   },
@@ -385,7 +385,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "6531892129537906795"
+              "templateHash": "5867630984176560097"
             }
           },
           "functions": [
@@ -628,7 +628,7 @@
             },
             "tag": {
               "type": "string",
-              "defaultValue": "latest",
+              "minLength": 1,
               "metadata": {
                 "description": "Container image tag to deploy."
               }

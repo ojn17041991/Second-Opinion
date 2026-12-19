@@ -40,7 +40,8 @@ param apiServiceEnvironmentVariables {
 }[]
 
 @description('Container image tag to deploy.')
-param tag string = 'latest'
+@minLength(1)
+param tag string
 
 @description('Container registry server FQDN.')
 var containerRegistryServer string = '${getContainerRegistryName(subscription().id, projectName, environment)}.azurecr.io'
