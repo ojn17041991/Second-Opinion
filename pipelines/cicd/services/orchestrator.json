@@ -1,12 +1,12 @@
 {
-  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
   "languageVersion": "2.0",
   "contentVersion": "1.0.0.0",
   "metadata": {
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "3461584939910024346"
+      "templateHash": "14253612745765708956"
     }
   },
   "functions": [
@@ -44,6 +44,27 @@
           "output": {
             "type": "string",
             "value": "[format('ai-{0}-{1}', parameters('projectName'), parameters('environment'))]"
+          },
+          "metadata": {
+            "__bicep_imported_from!": {
+              "sourceTemplate": "../../helpers/naming.bicep"
+            }
+          }
+        },
+        "getAppsName": {
+          "parameters": [
+            {
+              "type": "string",
+              "name": "projectName"
+            },
+            {
+              "type": "string",
+              "name": "environment"
+            }
+          ],
+          "output": {
+            "type": "string",
+            "value": "[format('rg-{0}-apps-{1}', parameters('projectName'), parameters('environment'))]"
           },
           "metadata": {
             "__bicep_imported_from!": {
@@ -313,6 +334,7 @@
       "existing": true,
       "type": "Microsoft.App/managedEnvironments",
       "apiVersion": "2024-03-01",
+      "resourceGroup": "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
       "name": "[__bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment'))]"
     },
     "keyVault": {
@@ -329,14 +351,435 @@
       "resourceGroup": "[__bicep.getMonitorName(parameters('projectName'), parameters('environment'))]",
       "name": "[__bicep.getApplicationInsightsName(parameters('projectName'), parameters('environment'))]"
     },
-    "service": {
+    "rbac": {
       "copy": {
-        "name": "service",
+        "name": "rbac",
         "count": "[length(variables('services'))]"
       },
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "[format('cicd-service-{0}', variables('services')[copyIndex()].name)]",
+      "name": "[format('cicd-rbac-{0}', variables('services')[copyIndex()].name)]",
+      "resourceGroup": "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "projectName": {
+            "value": "[parameters('projectName')]"
+          },
+          "serviceName": {
+            "value": "[variables('services')[copyIndex()].name]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.48.1.52935",
+              "templateHash": "12220875023749696301"
+            }
+          },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getContainerRegistryName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('acr{0}{1}{2}', parameters('projectName'), parameters('environment'), substring(_1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')), 0, 5))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getManagedIdentityName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "serviceName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('mi-{0}-{1}-{2}', parameters('projectName'), toLower(parameters('serviceName')), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "parameters": {
+            "environment": {
+              "type": "string",
+              "allowedValues": [
+                "pre",
+                "prod"
+              ],
+              "metadata": {
+                "description": "Environment name, used as the name suffix."
+              }
+            },
+            "projectName": {
+              "type": "string",
+              "allowedValues": [
+                "so"
+              ],
+              "metadata": {
+                "description": "Project name, shortened for resource naming."
+              }
+            },
+            "serviceName": {
+              "type": "string",
+              "metadata": {
+                "description": "Name of the service to deploy."
+              }
+            }
+          },
+          "variables": {
+            "acrPullRoleDefinitionId": "7f951dda-4ed3-4680-a7ca-43fe172d538d"
+          },
+          "resources": {
+            "containerRegistry": {
+              "existing": true,
+              "type": "Microsoft.ContainerRegistry/registries",
+              "apiVersion": "2023-11-01-preview",
+              "name": "[__bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "managedIdentity": {
+              "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+              "apiVersion": "2023-01-31",
+              "name": "[__bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment'))]",
+              "location": "[resourceGroup().location]"
+            },
+            "containerRegistryAcrPullRoleAssignment": {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.ContainerRegistry/registries', __bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.ContainerRegistry/registries', __bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', __bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment'))), variables('acrPullRoleDefinitionId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('acrPullRoleDefinitionId'))]",
+                "principalId": "[reference('managedIdentity').principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "managedIdentity"
+              ]
+            }
+          },
+          "outputs": {
+            "managedIdentityId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', __bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment')))]"
+            },
+            "managedIdentityClientId": {
+              "type": "string",
+              "value": "[reference('managedIdentity').clientId]"
+            },
+            "managedIdentityPrincipalId": {
+              "type": "string",
+              "value": "[reference('managedIdentity').principalId]"
+            }
+          }
+        }
+      }
+    },
+    "shared": {
+      "copy": {
+        "name": "shared",
+        "count": "[length(variables('services'))]"
+      },
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "[format('cicd-shared-{0}', variables('services')[copyIndex()].name)]",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "projectName": {
+            "value": "[parameters('projectName')]"
+          },
+          "principalId": {
+            "value": "[reference(format('rbac[{0}]', copyIndex())).outputs.managedIdentityPrincipalId.value]"
+          },
+          "serviceType": {
+            "value": "[variables('services')[copyIndex()].type]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.48.1.52935",
+              "templateHash": "1308153900648361488"
+            }
+          },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getKeyVaultName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('kv-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getServiceBusName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "parameters": {
+            "environment": {
+              "type": "string",
+              "allowedValues": [
+                "pre",
+                "prod"
+              ],
+              "metadata": {
+                "description": "Environment name, used as the name suffix."
+              }
+            },
+            "projectName": {
+              "type": "string",
+              "allowedValues": [
+                "so"
+              ],
+              "metadata": {
+                "description": "Project name, shortened for resource naming."
+              }
+            },
+            "principalId": {
+              "type": "string",
+              "metadata": {
+                "description": "Principal ID of the service managed identity."
+              }
+            },
+            "serviceType": {
+              "type": "string",
+              "allowedValues": [
+                "api",
+                "worker"
+              ],
+              "metadata": {
+                "description": "Type of service being deployed."
+              }
+            }
+          },
+          "variables": {
+            "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6",
+            "serviceBusDataSenderRoleId": "69a216fc-b8fb-44d8-bc22-1f3c2cd27a39",
+            "serviceBusDataReceiverRoleId": "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0"
+          },
+          "resources": {
+            "keyVault": {
+              "existing": true,
+              "type": "Microsoft.KeyVault/vaults",
+              "apiVersion": "2023-07-01",
+              "name": "[__bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "keyVaultSecretsUserRoleAssignment": {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('keyVaultSecretsUserRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
+                "principalId": "[parameters('principalId')]",
+                "principalType": "ServicePrincipal"
+              }
+            },
+            "serviceBusNamespace": {
+              "existing": true,
+              "type": "Microsoft.ServiceBus/namespaces",
+              "apiVersion": "2024-01-01",
+              "name": "[__bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "serviceBusDataSenderRoleAssignment": {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('serviceBusDataSenderRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('serviceBusDataSenderRoleId'))]",
+                "principalId": "[parameters('principalId')]",
+                "principalType": "ServicePrincipal"
+              }
+            },
+            "serviceBusDataReceiverRoleAssignment": {
+              "condition": "[equals(parameters('serviceType'), 'worker')]",
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('serviceBusDataReceiverRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('serviceBusDataReceiverRoleId'))]",
+                "principalId": "[parameters('principalId')]",
+                "principalType": "ServicePrincipal"
+              }
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[format('rbac[{0}]', copyIndex())]"
+      ]
+    },
+    "apps": {
+      "copy": {
+        "name": "apps",
+        "count": "[length(variables('services'))]"
+      },
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "[format('cicd-apps-{0}', variables('services')[copyIndex()].name)]",
+      "resourceGroup": "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
@@ -352,14 +795,17 @@
           "serviceName": {
             "value": "[variables('services')[copyIndex()].name]"
           },
-          "serviceType": {
-            "value": "[variables('services')[copyIndex()].type]"
-          },
           "externalIngress": {
             "value": "[variables('services')[copyIndex()].externalIngress]"
           },
+          "managedIdentityId": {
+            "value": "[reference(format('rbac[{0}]', copyIndex())).outputs.managedIdentityId.value]"
+          },
+          "managedIdentityClientId": {
+            "value": "[reference(format('rbac[{0}]', copyIndex())).outputs.managedIdentityClientId.value]"
+          },
           "containerAppEnvironmentId": {
-            "value": "[resourceId('Microsoft.App/managedEnvironments', __bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment')))]"
+            "value": "[extensionResourceId(format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, __bicep.getAppsName(parameters('projectName'), parameters('environment'))), 'Microsoft.App/managedEnvironments', __bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment')))]"
           },
           "applicationInsightsConnectionString": {
             "value": "[reference('applicationInsights').ConnectionString]"
@@ -385,7 +831,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "5867630984176560097"
+              "templateHash": "15633843646107588608"
             }
           },
           "functions": [
@@ -462,52 +908,6 @@
                       "sourceTemplate": "../../../helpers/naming.bicep"
                     }
                   }
-                },
-                "getManagedIdentityName": {
-                  "parameters": [
-                    {
-                      "type": "string",
-                      "name": "projectName"
-                    },
-                    {
-                      "type": "string",
-                      "name": "serviceName"
-                    },
-                    {
-                      "type": "string",
-                      "name": "environment"
-                    }
-                  ],
-                  "output": {
-                    "type": "string",
-                    "value": "[format('mi-{0}-{1}-{2}', parameters('projectName'), toLower(parameters('serviceName')), parameters('environment'))]"
-                  },
-                  "metadata": {
-                    "__bicep_imported_from!": {
-                      "sourceTemplate": "../../../helpers/naming.bicep"
-                    }
-                  }
-                },
-                "getSharedName": {
-                  "parameters": [
-                    {
-                      "type": "string",
-                      "name": "projectName"
-                    },
-                    {
-                      "type": "string",
-                      "name": "environment"
-                    }
-                  ],
-                  "output": {
-                    "type": "string",
-                    "value": "[format('rg-{0}-shared-{1}', parameters('projectName'), parameters('environment'))]"
-                  },
-                  "metadata": {
-                    "__bicep_imported_from!": {
-                      "sourceTemplate": "../../../helpers/naming.bicep"
-                    }
-                  }
                 }
               }
             },
@@ -568,21 +968,23 @@
                 "description": "Name of the service to deploy."
               }
             },
-            "serviceType": {
-              "type": "string",
-              "allowedValues": [
-                "api",
-                "worker"
-              ],
-              "metadata": {
-                "description": "Type of service being deployed."
-              }
-            },
             "externalIngress": {
               "type": "bool",
               "defaultValue": false,
               "metadata": {
                 "description": "Whether the container app should have external ingress."
+              }
+            },
+            "managedIdentityId": {
+              "type": "string",
+              "metadata": {
+                "description": "Resource ID of the service managed identity."
+              }
+            },
+            "managedIdentityClientId": {
+              "type": "string",
+              "metadata": {
+                "description": "Client ID of the service managed identity."
               }
             },
             "containerAppEnvironmentId": {
@@ -637,36 +1039,9 @@
           "variables": {
             "containerRegistryServer": "[format('{0}.azurecr.io', __bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment')))]",
             "serviceNameNormalized": "[toLower(parameters('serviceName'))]",
-            "containerImage": "[format('{0}/{1}:{2}', variables('containerRegistryServer'), variables('serviceNameNormalized'), parameters('tag'))]",
-            "acrPullRoleDefinitionId": "7f951dda-4ed3-4680-a7ca-43fe172d538d"
+            "containerImage": "[format('{0}/{1}:{2}', variables('containerRegistryServer'), variables('serviceNameNormalized'), parameters('tag'))]"
           },
           "resources": {
-            "containerRegistry": {
-              "existing": true,
-              "type": "Microsoft.ContainerRegistry/registries",
-              "apiVersion": "2023-11-01-preview",
-              "name": "[__bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment'))]"
-            },
-            "managedIdentity": {
-              "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
-              "apiVersion": "2023-01-31",
-              "name": "[__bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment'))]",
-              "location": "[resourceGroup().location]"
-            },
-            "containerRegistryAcrPullRoleAssignment": {
-              "type": "Microsoft.Authorization/roleAssignments",
-              "apiVersion": "2022-04-01",
-              "scope": "[resourceId('Microsoft.ContainerRegistry/registries', __bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment')))]",
-              "name": "[guid(resourceId('Microsoft.ContainerRegistry/registries', __bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment'))), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', __bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment'))), variables('acrPullRoleDefinitionId'))]",
-              "properties": {
-                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('acrPullRoleDefinitionId'))]",
-                "principalId": "[reference('managedIdentity').principalId]",
-                "principalType": "ServicePrincipal"
-              },
-              "dependsOn": [
-                "managedIdentity"
-              ]
-            },
             "ca": {
               "type": "Microsoft.App/containerApps",
               "apiVersion": "2024-03-01",
@@ -675,7 +1050,7 @@
               "identity": {
                 "type": "UserAssigned",
                 "userAssignedIdentities": {
-                  "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', __bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment'))))]": {}
+                  "[format('{0}', parameters('managedIdentityId'))]": {}
                 }
               },
               "properties": {
@@ -688,7 +1063,7 @@
                   "registries": [
                     {
                       "server": "[variables('containerRegistryServer')]",
-                      "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', __bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment')))]"
+                      "identity": "[parameters('managedIdentityId')]"
                     }
                   ],
                   "secrets": [
@@ -703,7 +1078,7 @@
                     {
                       "image": "[variables('containerImage')]",
                       "name": "[__bicep.getContainerName(parameters('projectName'), parameters('serviceName'))]",
-                      "env": "[concat(createArray(createObject('name', 'Azure__ManagedIdentity__ClientId', 'value', reference('managedIdentity').clientId), createObject('name', 'ApplicationInsights__ConnectionString', 'secretRef', 'appinsights-connection-string'), createObject('name', 'Messaging__ServiceBus__FullyQualifiedNamespace', 'value', parameters('serviceBusNamespace')), createObject('name', 'Secrets__KeyVault__Url', 'value', parameters('keyVaultUrl'))), parameters('apiServiceEnvironmentVariables'))]",
+                      "env": "[concat(createArray(createObject('name', 'Azure__ManagedIdentity__ClientId', 'value', parameters('managedIdentityClientId')), createObject('name', 'ApplicationInsights__ConnectionString', 'secretRef', 'appinsights-connection-string'), createObject('name', 'Messaging__ServiceBus__FullyQualifiedNamespace', 'value', parameters('serviceBusNamespace')), createObject('name', 'Secrets__KeyVault__Url', 'value', parameters('keyVaultUrl'))), parameters('apiServiceEnvironmentVariables'))]",
                       "resources": {
                         "cpu": 1,
                         "memory": "2Gi"
@@ -715,240 +1090,7 @@
                     "maxReplicas": 1
                   }
                 }
-              },
-              "dependsOn": [
-                "containerRegistryAcrPullRoleAssignment",
-                "managedIdentity",
-                "sharedRoles"
-              ]
-            },
-            "sharedRoles": {
-              "type": "Microsoft.Resources/deployments",
-              "apiVersion": "2025-04-01",
-              "name": "[format('cicd-shared-{0}', parameters('serviceName'))]",
-              "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
-              "properties": {
-                "expressionEvaluationOptions": {
-                  "scope": "inner"
-                },
-                "mode": "Incremental",
-                "parameters": {
-                  "environment": {
-                    "value": "[parameters('environment')]"
-                  },
-                  "projectName": {
-                    "value": "[parameters('projectName')]"
-                  },
-                  "principalId": {
-                    "value": "[reference('managedIdentity').principalId]"
-                  },
-                  "serviceType": {
-                    "value": "[parameters('serviceType')]"
-                  }
-                },
-                "template": {
-                  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
-                  "languageVersion": "2.0",
-                  "contentVersion": "1.0.0.0",
-                  "metadata": {
-                    "_generator": {
-                      "name": "bicep",
-                      "version": "0.48.1.52935",
-                      "templateHash": "1308153900648361488"
-                    }
-                  },
-                  "functions": [
-                    {
-                      "namespace": "__bicep",
-                      "members": {
-                        "getKeyVaultName": {
-                          "parameters": [
-                            {
-                              "type": "string",
-                              "name": "subscriptionId"
-                            },
-                            {
-                              "type": "string",
-                              "name": "projectName"
-                            },
-                            {
-                              "type": "string",
-                              "name": "environment"
-                            }
-                          ],
-                          "output": {
-                            "type": "string",
-                            "value": "[format('kv-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
-                          },
-                          "metadata": {
-                            "__bicep_imported_from!": {
-                              "sourceTemplate": "../../../helpers/naming.bicep"
-                            }
-                          }
-                        },
-                        "getServiceBusName": {
-                          "parameters": [
-                            {
-                              "type": "string",
-                              "name": "subscriptionId"
-                            },
-                            {
-                              "type": "string",
-                              "name": "projectName"
-                            },
-                            {
-                              "type": "string",
-                              "name": "environment"
-                            }
-                          ],
-                          "output": {
-                            "type": "string",
-                            "value": "[format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
-                          },
-                          "metadata": {
-                            "__bicep_imported_from!": {
-                              "sourceTemplate": "../../../helpers/naming.bicep"
-                            }
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "namespace": "_1",
-                      "members": {
-                        "getUniqueSuffix": {
-                          "parameters": [
-                            {
-                              "type": "string",
-                              "name": "subscriptionId"
-                            },
-                            {
-                              "type": "string",
-                              "name": "projectName"
-                            },
-                            {
-                              "type": "string",
-                              "name": "environment"
-                            }
-                          ],
-                          "output": {
-                            "type": "string",
-                            "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
-                          },
-                          "metadata": {
-                            "__bicep_imported_from!": {
-                              "sourceTemplate": "../../../helpers/naming.bicep"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  ],
-                  "parameters": {
-                    "environment": {
-                      "type": "string",
-                      "allowedValues": [
-                        "pre",
-                        "prod"
-                      ],
-                      "metadata": {
-                        "description": "Environment name, used as the name suffix."
-                      }
-                    },
-                    "projectName": {
-                      "type": "string",
-                      "allowedValues": [
-                        "so"
-                      ],
-                      "metadata": {
-                        "description": "Project name, shortened for resource naming."
-                      }
-                    },
-                    "principalId": {
-                      "type": "string",
-                      "metadata": {
-                        "description": "Principal ID of the service managed identity."
-                      }
-                    },
-                    "serviceType": {
-                      "type": "string",
-                      "allowedValues": [
-                        "api",
-                        "worker"
-                      ],
-                      "metadata": {
-                        "description": "Type of service being deployed."
-                      }
-                    }
-                  },
-                  "variables": {
-                    "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6",
-                    "serviceBusDataSenderRoleId": "69a216fc-b8fb-44d8-bc22-1f3c2cd27a39",
-                    "serviceBusDataReceiverRoleId": "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0"
-                  },
-                  "resources": {
-                    "keyVault": {
-                      "existing": true,
-                      "type": "Microsoft.KeyVault/vaults",
-                      "apiVersion": "2023-07-01",
-                      "name": "[__bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))]"
-                    },
-                    "keyVaultSecretsUserRoleAssignment": {
-                      "type": "Microsoft.Authorization/roleAssignments",
-                      "apiVersion": "2022-04-01",
-                      "scope": "[resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment')))]",
-                      "name": "[guid(resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('keyVaultSecretsUserRoleId'))]",
-                      "properties": {
-                        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
-                        "principalId": "[parameters('principalId')]",
-                        "principalType": "ServicePrincipal"
-                      }
-                    },
-                    "serviceBusNamespace": {
-                      "existing": true,
-                      "type": "Microsoft.ServiceBus/namespaces",
-                      "apiVersion": "2024-01-01",
-                      "name": "[__bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))]"
-                    },
-                    "serviceBusDataSenderRoleAssignment": {
-                      "type": "Microsoft.Authorization/roleAssignments",
-                      "apiVersion": "2022-04-01",
-                      "scope": "[resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')))]",
-                      "name": "[guid(resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('serviceBusDataSenderRoleId'))]",
-                      "properties": {
-                        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('serviceBusDataSenderRoleId'))]",
-                        "principalId": "[parameters('principalId')]",
-                        "principalType": "ServicePrincipal"
-                      }
-                    },
-                    "serviceBusDataReceiverRoleAssignment": {
-                      "condition": "[equals(parameters('serviceType'), 'worker')]",
-                      "type": "Microsoft.Authorization/roleAssignments",
-                      "apiVersion": "2022-04-01",
-                      "scope": "[resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment')))]",
-                      "name": "[guid(resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('serviceBusDataReceiverRoleId'))]",
-                      "properties": {
-                        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('serviceBusDataReceiverRoleId'))]",
-                        "principalId": "[parameters('principalId')]",
-                        "principalType": "ServicePrincipal"
-                      }
-                    }
-                  }
-                }
-              },
-              "dependsOn": [
-                "managedIdentity"
-              ]
-            }
-          },
-          "outputs": {
-            "managedIdentityId": {
-              "type": "string",
-              "value": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', __bicep.getManagedIdentityName(parameters('projectName'), parameters('serviceName'), parameters('environment')))]"
-            },
-            "managedIdentityPrincipalId": {
-              "type": "string",
-              "value": "[reference('managedIdentity').principalId]"
+              }
             }
           }
         }
@@ -956,7 +1098,10 @@
       "dependsOn": [
         "applicationInsights",
         "containerAppEnvironment",
-        "keyVault"
+        "keyVault",
+        "[format('rbac[{0}]', copyIndex())]",
+        "[format('rbac[{0}]', copyIndex())]",
+        "[format('shared[{0}]', copyIndex())]"
       ]
     }
   },
@@ -965,7 +1110,7 @@
       "type": "array",
       "copy": {
         "count": "[length(variables('services'))]",
-        "input": "[reference(format('service[{0}]', copyIndex())).outputs.managedIdentityPrincipalId.value]"
+        "input": "[reference(format('rbac[{0}]', copyIndex())).outputs.managedIdentityPrincipalId.value]"
       }
     }
   }

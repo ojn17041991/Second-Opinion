@@ -1,6 +1,6 @@
-targetScope = 'resourceGroup'
+targetScope = 'subscription'
 
-import { getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getServiceBusNamespace, getKeyVaultName } from '../../helpers/naming.bicep'
+import { getAppsName, getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getServiceBusNamespace, getKeyVaultName } from '../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -24,6 +24,7 @@ var apiServiceEnvironmentVariables = map(filter(services, service => service.typ
 
 resource containerAppEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: getContainerAppEnvironmentName(projectName, environment)
+  scope: resourceGroup(getAppsName(projectName, environment))
 }
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
@@ -36,21 +37,47 @@ resource applicationInsights 'Microsoft.Insights/components@2020-02-02' existing
   scope: resourceGroup(getMonitorName(projectName, environment))
 }
 
-module service './service/apps.bicep' = [for service in services: {
-  name: 'cicd-service-${service.name}'
+module rbac './rbac/apps.bicep' = [for service in services: {
+  name: 'cicd-rbac-${service.name}'
+  scope: resourceGroup(getAppsName(projectName, environment))
   params: {
-		environment: environment
-		projectName: projectName
-		serviceName: service.name
-		serviceType: service.type
-		externalIngress: service.externalIngress
-		containerAppEnvironmentId: containerAppEnvironment.id
-		applicationInsightsConnectionString: applicationInsights.properties.ConnectionString
-		serviceBusNamespace: getServiceBusNamespace(subscription().id, projectName, environment)
-		keyVaultUrl: keyVault.properties.vaultUri
-		apiServiceEnvironmentVariables: apiServiceEnvironmentVariables
-		tag: tag
+    environment: environment
+    projectName: projectName
+    serviceName: service.name
   }
 }]
 
-output servicePrincipalIds array = [for (svc, i) in services: service[i].outputs.managedIdentityPrincipalId]
+module shared './service/shared.bicep' = [for (service, i) in services: {
+  name: 'cicd-shared-${service.name}'
+  scope: resourceGroup(getSharedName(projectName, environment))
+  params: {
+    environment: environment
+    projectName: projectName
+    principalId: rbac[i].outputs.managedIdentityPrincipalId
+    serviceType: service.type
+  }
+}]
+
+module apps './service/apps.bicep' = [for (service, i) in services: {
+  name: 'cicd-apps-${service.name}'
+  scope: resourceGroup(getAppsName(projectName, environment))
+  params: {
+    environment: environment
+    projectName: projectName
+    serviceName: service.name
+    externalIngress: service.externalIngress
+    managedIdentityId: rbac[i].outputs.managedIdentityId
+    managedIdentityClientId: rbac[i].outputs.managedIdentityClientId
+    containerAppEnvironmentId: containerAppEnvironment.id
+    applicationInsightsConnectionString: applicationInsights.properties.ConnectionString
+    serviceBusNamespace: getServiceBusNamespace(subscription().id, projectName, environment)
+    keyVaultUrl: keyVault.properties.vaultUri
+    apiServiceEnvironmentVariables: apiServiceEnvironmentVariables
+    tag: tag
+  }
+  dependsOn: [
+    shared[i]
+  ]
+}]
+
+output servicePrincipalIds array = [for (svc, i) in services: rbac[i].outputs.managedIdentityPrincipalId]

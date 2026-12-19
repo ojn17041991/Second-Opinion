@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-import { getContainerRegistryName, getManagedIdentityName, getContainerAppName, getContainerName, getSharedName } from '../../../helpers/naming.bicep'
+import { getContainerRegistryName, getContainerAppName, getContainerName } from '../../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -13,12 +13,14 @@ param projectName string
 @description('Name of the service to deploy.')
 param serviceName string
 
-@allowed(['api', 'worker'])
-@description('Type of service being deployed.')
-param serviceType string
-
 @description('Whether the container app should have external ingress.')
 param externalIngress bool = false
+
+@description('Resource ID of the service managed identity.')
+param managedIdentityId string
+
+@description('Client ID of the service managed identity.')
+param managedIdentityClientId string
 
 @description('Resource ID of the Container App Environment.')
 param containerAppEnvironmentId string
@@ -52,50 +54,13 @@ var serviceNameNormalized = toLower(serviceName)
 @description('Full container image reference with tag.')
 var containerImage string = '${containerRegistryServer}/${serviceNameNormalized}:${tag}'
 
-@description('Role definition ID for ACR Pull.')
-var acrPullRoleDefinitionId = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
-
-resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-11-01-preview' existing = {
-  name: getContainerRegistryName(subscription().id, projectName, environment)
-}
-
-resource managedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: getManagedIdentityName(projectName, serviceName, environment)
-  location: resourceGroup().location
-}
-
-resource containerRegistryAcrPullRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(containerRegistry.id, managedIdentity.id, acrPullRoleDefinitionId)
-  scope: containerRegistry
-  properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', acrPullRoleDefinitionId)
-    principalId: managedIdentity.properties.principalId
-    principalType: 'ServicePrincipal'
-  }
-}
-
-module sharedRoles './shared.bicep' = {
-  name: 'cicd-shared-${serviceName}'
-  scope: resourceGroup(getSharedName(projectName, environment))
-  params: {
-    environment: environment
-    projectName: projectName
-    principalId: managedIdentity.properties.principalId
-    serviceType: serviceType
-  }
-}
-
 resource ca 'Microsoft.App/containerApps@2024-03-01' = {
   name: getContainerAppName(projectName, serviceName, environment)
   location: resourceGroup().location
-  dependsOn: [
-    containerRegistryAcrPullRoleAssignment
-    sharedRoles
-  ]
   identity: {
     type: 'UserAssigned'
     userAssignedIdentities: {
-      '${managedIdentity.id}': {}
+      '${managedIdentityId}': {}
     }
   }
   properties: {
@@ -108,7 +73,7 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
       registries: [
         {
           server: containerRegistryServer
-          identity: managedIdentity.id
+          identity: managedIdentityId
         }
       ]
       secrets: [
@@ -126,7 +91,7 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
           env: concat([
             {
               name: 'Azure__ManagedIdentity__ClientId'
-              value: managedIdentity.properties.clientId
+              value: managedIdentityClientId
             }
             {
               name: 'ApplicationInsights__ConnectionString'
@@ -154,6 +119,3 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
     }
   }
 }
-
-output managedIdentityId string = managedIdentity.id
-output managedIdentityPrincipalId string = managedIdentity.properties.principalId
