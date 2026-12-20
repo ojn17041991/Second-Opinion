@@ -17,9 +17,9 @@ namespace Infrastructure.Ai.Implementations
     ) : IAiHttpSender
     {
         /// <inheritdoc />
-        public Task<PromptResponse> SendPromptAsync(PromptRequest request, CancellationToken cancellationToken = default)
+        public async Task<PromptResponse> SendPromptAsync(PromptRequest request, CancellationToken cancellationToken = default)
         {
-            return httpMessageSender.SendAsync<PromptRequest, PromptResponse>(
+            return await httpMessageSender.SendAsync<PromptRequest, PromptResponse>(
                 HttpMethod.Post,
                 new Uri(options.Value.BaseUrl),
                 options.Value.PromptEndpoint,
