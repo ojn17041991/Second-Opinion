@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "4348396922556688859"
+      "templateHash": "1142927830144058850"
     }
   },
   "functions": [
@@ -672,7 +672,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "17348951383940106637"
+              "templateHash": "14488312155316495608"
             }
           },
           "functions": [
@@ -785,7 +785,7 @@
             },
             "dataLocation": {
               "type": "string",
-              "defaultValue": "United Kingdom",
+              "defaultValue": "UK",
               "metadata": {
                 "description": "Data residency location for Communication Services and Email resources."
               }
