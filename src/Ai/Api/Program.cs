@@ -53,7 +53,7 @@ builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 
 builder.Services.AddScoped<IAiAgentFactory, AiAgentFactory>();
 builder.Services.AddScoped<IAiPromptOrchestrator, AiPromptOrchestrator>();
-builder.Services.AddScoped<IAiPromptResponsePublisher, AiPromptResponsePublisher>();
+builder.Services.AddScoped<IAiPromptReportPublisher, AiPromptReportPublisher>();
 
 var app = builder.Build();
 

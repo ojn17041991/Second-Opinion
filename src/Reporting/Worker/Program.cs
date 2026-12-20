@@ -1,5 +1,7 @@
 using Azure.Core;
 using Azure.Identity;
+using Communication.Email.Extensions;
+using Infrastructure.Abstractions;
 using Infrastructure.Extensions;
 using Infrastructure.Implementations;
 using Messaging.Http.Extensions;
@@ -28,6 +30,7 @@ else
     );
 }
 
+builder.Services.AddCommunicationEmail(builder.Configuration, credential);
 builder.Services.AddHostedService<Worker.Worker>();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
@@ -35,6 +38,7 @@ builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 builder.Services.AddWorkerServiceBus(builder.Configuration);
 
 builder.Services.AddScoped<IMessageHandler, AiPromptResponseHandler>();
+builder.Services.AddScoped<IPromptReportContentBuilder, PromptReportContentBuilder>();
 
 var host = builder.Build();
 host.Run();

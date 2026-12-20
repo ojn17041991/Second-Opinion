@@ -56,6 +56,18 @@ module servicebus 'resources/servicebus/servicebus.bicep' = if (shared) {
   ]
 }
 
+module communication 'resources/communication/communication.bicep' = if (shared) {
+  name: 'infra-communication'
+  scope: resourceGroup(getSharedName(projectName, environment))
+  params: {
+    environment: environment
+    projectName: projectName
+  }
+  dependsOn: [
+    resourceGroups
+  ]
+}
+
 module monitor 'resources/apps/monitor.bicep' = if (appsAndMonitoring) {
   name: 'infra-monitor'
   scope: resourceGroup(getMonitorName(projectName, environment))
@@ -93,6 +105,7 @@ module admin 'rbac/admin.bicep' = if (shared) {
   dependsOn: [
     servicebus
     keyvault
+    communication
   ]
 }
 

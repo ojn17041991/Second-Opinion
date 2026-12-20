@@ -22,5 +22,12 @@ namespace Contracts.Ai
         /// <value>The set of selected AI models. Must contain at least one model.</value>
         [MinLength(1, ErrorMessage = "At least one AI model must be selected.")]
         public required HashSet<AiModel> Models { get; init; }
+
+        /// <summary>
+        /// Gets the optional email address that the prompt responses are sent to.
+        /// </summary>
+        /// <value>A valid email address, or <see langword="null"/> if no email should be sent.</value>
+        [EmailAddress(ErrorMessage = "Email must be a valid email address.")]
+        public string? Email { get; init; }
     }
 }

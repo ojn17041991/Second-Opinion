@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "10576017829580740169"
+      "templateHash": "1142927830144058850"
     }
   },
   "functions": [
@@ -645,6 +645,213 @@
         "resourceGroups"
       ]
     },
+    "communication": {
+      "condition": "[parameters('shared')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "infra-communication",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "projectName": {
+            "value": "[parameters('projectName')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.48.1.52935",
+              "templateHash": "14488312155316495608"
+            }
+          },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getCommunicationServiceName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('acs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getEmailServiceName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ecs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "parameters": {
+            "environment": {
+              "type": "string",
+              "allowedValues": [
+                "dev",
+                "pre",
+                "prod"
+              ],
+              "metadata": {
+                "description": "Environment name, used as the name suffix."
+              }
+            },
+            "projectName": {
+              "type": "string",
+              "allowedValues": [
+                "so"
+              ],
+              "metadata": {
+                "description": "Project name, shortened for resource naming."
+              }
+            },
+            "dataLocation": {
+              "type": "string",
+              "defaultValue": "UK",
+              "metadata": {
+                "description": "Data residency location for Communication Services and Email resources."
+              }
+            }
+          },
+          "variables": {
+            "azureManagedDomainName": "AzureManagedDomain",
+            "senderUsername": "DoNotReply"
+          },
+          "resources": {
+            "emailService": {
+              "type": "Microsoft.Communication/emailServices",
+              "apiVersion": "2023-04-01",
+              "name": "[__bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment'))]",
+              "location": "global",
+              "properties": {
+                "dataLocation": "[parameters('dataLocation')]"
+              }
+            },
+            "azureManagedDomain": {
+              "type": "Microsoft.Communication/emailServices/domains",
+              "apiVersion": "2023-04-01",
+              "name": "[format('{0}/{1}', __bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment')), variables('azureManagedDomainName'))]",
+              "location": "global",
+              "properties": {
+                "domainManagement": "AzureManaged",
+                "userEngagementTracking": "Disabled"
+              },
+              "dependsOn": [
+                "emailService"
+              ]
+            },
+            "senderUsernameResource": {
+              "type": "Microsoft.Communication/emailServices/domains/senderUsernames",
+              "apiVersion": "2023-04-01",
+              "name": "[format('{0}/{1}/{2}', __bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment')), variables('azureManagedDomainName'), variables('senderUsername'))]",
+              "properties": {
+                "username": "[variables('senderUsername')]",
+                "displayName": "Second Opinion"
+              },
+              "dependsOn": [
+                "azureManagedDomain"
+              ]
+            },
+            "communicationService": {
+              "type": "Microsoft.Communication/communicationServices",
+              "apiVersion": "2023-04-01",
+              "name": "[__bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))]",
+              "location": "global",
+              "properties": {
+                "dataLocation": "[parameters('dataLocation')]",
+                "linkedDomains": [
+                  "[resourceId('Microsoft.Communication/emailServices/domains', __bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment')), variables('azureManagedDomainName'))]"
+                ]
+              },
+              "dependsOn": [
+                "azureManagedDomain"
+              ]
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "resourceGroups"
+      ]
+    },
     "monitor": {
       "condition": "[parameters('appsAndMonitoring')]",
       "type": "Microsoft.Resources/deployments",
@@ -1016,13 +1223,38 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "5054781467549104155"
+              "templateHash": "13718318157883914520"
             }
           },
           "functions": [
             {
               "namespace": "__bicep",
               "members": {
+                "getCommunicationServiceName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('acs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../helpers/naming.bicep"
+                    }
+                  }
+                },
                 "getKeyVaultName": {
                   "parameters": [
                     {
@@ -1141,7 +1373,8 @@
             }
           },
           "variables": {
-            "secretsOfficerRoleId": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7"
+            "secretsOfficerRoleId": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7",
+            "communicationEmailServiceOwnerRoleId": "09976791-48a7-449e-bb21-39d1a415f350"
           },
           "resources": {
             "keyVault": {
@@ -1167,6 +1400,23 @@
               "apiVersion": "2024-01-01",
               "name": "[__bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))]"
             },
+            "communicationService": {
+              "existing": true,
+              "type": "Microsoft.Communication/communicationServices",
+              "apiVersion": "2023-04-01",
+              "name": "[__bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "communicationEmailServiceOwnerRoleAssignment": {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Communication/communicationServices', __bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.Communication/communicationServices', __bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('adminPrincipalId'), variables('communicationEmailServiceOwnerRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('communicationEmailServiceOwnerRoleId'))]",
+                "principalId": "[parameters('adminPrincipalId')]",
+                "principalType": "User"
+              }
+            },
             "serviceBusAdminRoleAssignments": {
               "copy": {
                 "name": "serviceBusAdminRoleAssignments",
@@ -1186,6 +1436,7 @@
         }
       },
       "dependsOn": [
+        "communication",
         "keyvault",
         "servicebus"
       ]
