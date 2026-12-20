@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-import { getKeyVaultName, getServiceBusName } from '../../helpers/naming.bicep'
+import { getKeyVaultName, getServiceBusName, getCommunicationServiceName } from '../../helpers/naming.bicep'
 
 @allowed(['dev', 'pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -19,6 +19,9 @@ param serviceBusAdminAssignments array
 @description('Role definition ID for Key Vault Secrets Officer.')
 var secretsOfficerRoleId = 'b86a8fe4-44ce-4948-aee5-eccb2c155cd7'
 
+@description('Role definition ID for Communication and Email Service Owner.')
+var communicationEmailServiceOwnerRoleId = '09976791-48a7-449e-bb21-39d1a415f350'
+
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: getKeyVaultName(subscription().id, projectName, environment)
 }
@@ -35,6 +38,20 @@ resource keyVaultSecretsOfficerRoleAssignment 'Microsoft.Authorization/roleAssig
 
 resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2024-01-01' existing = {
   name: getServiceBusName(subscription().id, projectName, environment)
+}
+
+resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' existing = {
+  name: getCommunicationServiceName(subscription().id, projectName, environment)
+}
+
+resource communicationEmailServiceOwnerRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(communicationService.id, adminPrincipalId, communicationEmailServiceOwnerRoleId)
+  scope: communicationService
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', communicationEmailServiceOwnerRoleId)
+    principalId: adminPrincipalId
+    principalType: 'User'
+  }
 }
 
 resource serviceBusAdminRoleAssignments 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
