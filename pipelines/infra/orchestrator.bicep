@@ -105,6 +105,7 @@ module admin 'rbac/admin.bicep' = if (shared) {
   dependsOn: [
     servicebus
     keyvault
+    communication
   ]
 }
 
