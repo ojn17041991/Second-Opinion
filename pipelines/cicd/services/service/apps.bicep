@@ -16,6 +16,12 @@ param serviceName string
 @description('Whether the container app should have external ingress.')
 param externalIngress bool = false
 
+@description('Whether external ingress should only accept the allowed IP ranges.')
+param enforceIpRestrictions bool = false
+
+@description('IP ranges in CIDR notation allowed to reach external ingress.')
+param allowedIpRanges string[] = []
+
 @description('Resource ID of the service managed identity.')
 param managedIdentityId string
 
@@ -54,6 +60,13 @@ var serviceNameNormalized = toLower(serviceName)
 @description('Full container image reference with tag.')
 var containerImage string = '${containerRegistryServer}/${serviceNameNormalized}:${tag}'
 
+@description('Allow rules restricting external ingress to the allowed IP ranges.')
+var ipSecurityRestrictions = [for (range, i) in allowedIpRanges: {
+  name: 'allow-${i}'
+  ipAddressRange: range
+  action: 'Allow'
+}]
+
 resource ca 'Microsoft.App/containerApps@2024-03-01' = {
   name: getContainerAppName(projectName, serviceName, environment)
   location: resourceGroup().location
@@ -69,6 +82,7 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
       ingress: {
         external: externalIngress
         targetPort: 8080
+        ipSecurityRestrictions: externalIngress && enforceIpRestrictions ? ipSecurityRestrictions : null
       }
       registries: [
         {
