@@ -41,11 +41,17 @@ param serviceBusNamespace string
 @description('URL of the shared Key Vault.')
 param keyVaultUrl string
 
+@description('Endpoint of the shared Communication Service.')
+param communicationEndpoint string
+
+@description('Sender address used to send emails.')
+param emailSenderAddress string
+
 @description('Internal addresses of API services in the Container Apps environment.')
 param apiServiceEnvironmentVariables {
   name: string
   value: string
-}[]
+}[] = []
 
 @description('Container image tag to deploy.')
 @minLength(1)
@@ -118,6 +124,14 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'Secrets__KeyVault__Url'
               value: keyVaultUrl
+            }
+            {
+              name: 'Communication__Email__Endpoint'
+              value: communicationEndpoint
+            }
+            {
+              name: 'Communication__Email__SenderAddress'
+              value: emailSenderAddress
             }
           ], apiServiceEnvironmentVariables)
           resources: {

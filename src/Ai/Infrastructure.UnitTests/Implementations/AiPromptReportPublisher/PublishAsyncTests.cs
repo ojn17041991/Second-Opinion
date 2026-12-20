@@ -5,41 +5,41 @@ using Messaging.ServiceBus.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Sut = Infrastructure.Implementations.AiPromptResponsePublisher;
+using Sut = Infrastructure.Implementations.AiPromptReportPublisher;
 
-namespace Infrastructure.UnitTests.Implementations.AiPromptResponsePublisher;
+namespace Infrastructure.UnitTests.Implementations.AiPromptReportPublisher;
 
 public class PublishAsyncTests
 {
     private const string TopicName = "sbt-so-prompt";
 
     [Fact]
-    public async Task PublishAsync_ValidResponse_PublishesToConfiguredTopic()
+    public async Task PublishAsync_ValidReport_PublishesToConfiguredTopic()
     {
         // Arrange
         var messagePublisher = new FakeMessagePublisher();
         var publisher = BuildPublisher(messagePublisher);
 
         // Act
-        await publisher.PublishAsync(BuildResponse());
+        await publisher.PublishAsync(BuildReport());
 
         // Assert
         Assert.Equal(TopicName, messagePublisher.Topic);
     }
 
     [Fact]
-    public async Task PublishAsync_ValidResponse_PublishesFullResponseObject()
+    public async Task PublishAsync_ValidReport_PublishesFullReportObject()
     {
         // Arrange
         var messagePublisher = new FakeMessagePublisher();
         var publisher = BuildPublisher(messagePublisher);
-        var response = BuildResponse();
+        var report = BuildReport();
 
         // Act
-        await publisher.PublishAsync(response);
+        await publisher.PublishAsync(report);
 
         // Assert
-        Assert.Same(response, messagePublisher.Message);
+        Assert.Same(report, messagePublisher.Message);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class PublishAsyncTests
         var publisher = BuildPublisher(new FakeMessagePublisher(new InvalidOperationException()));
 
         // Act
-        var exception = await Record.ExceptionAsync(() => publisher.PublishAsync(BuildResponse()));
+        var exception = await Record.ExceptionAsync(() => publisher.PublishAsync(BuildReport()));
 
         // Assert
         Assert.Null(exception);
@@ -63,7 +63,7 @@ public class PublishAsyncTests
         var publisher = BuildPublisher(new FakeMessagePublisher(new InvalidOperationException()), logger);
 
         // Act
-        await publisher.PublishAsync(BuildResponse());
+        await publisher.PublishAsync(BuildReport());
 
         // Assert
         var entry = Assert.Single(logger.Entries);
@@ -77,8 +77,8 @@ public class PublishAsyncTests
             Microsoft.Extensions.Options.Options.Create(new AiServiceBusOptions { TopicName = TopicName }),
             logger ?? NullLogger<Sut>.Instance);
 
-    private static PromptResponse BuildResponse() =>
-        new([new AgentResponse(AiModel.Claude, true, "claude reply")]);
+    private static PromptReport BuildReport() =>
+        new("prompt", new PromptResponse([new AgentResponse(AiModel.Claude, true, "claude reply")]), null);
 
     private sealed class FakeMessagePublisher(Exception? exception = null) : IMessagePublisher
     {

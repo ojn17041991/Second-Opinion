@@ -1,6 +1,6 @@
 targetScope = 'subscription'
 
-import { getAppsName, getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getServiceBusNamespace, getKeyVaultName } from '../../helpers/naming.bicep'
+import { getAppsName, getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getServiceBusNamespace, getKeyVaultName, getCommunicationServiceName, getEmailServiceName } from '../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -21,7 +21,6 @@ var services = json(loadTextContent('../services.json')).services
 
 @description('IP ranges in CIDR notation allowed to reach external ingress, loaded from ips.json file.')
 var allowedIpRanges = json(loadTextContent('../ips.json')).allowedIpRanges
-
 @description('Internal addresses of API services in the Container Apps environment.')
 var apiServiceEnvironmentVariables = map(filter(services, service => service.type == 'api' && !service.externalIngress), service => {
   name: getApiServiceEnvironmentVariableName(service.name)
@@ -31,6 +30,21 @@ var apiServiceEnvironmentVariables = map(filter(services, service => service.typ
 resource containerAppEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: getContainerAppEnvironmentName(projectName, environment)
   scope: resourceGroup(getAppsName(projectName, environment))
+}
+
+resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' existing = {
+  name: getCommunicationServiceName(subscription().id, projectName, environment)
+  scope: resourceGroup(getSharedName(projectName, environment))
+}
+
+resource emailService 'Microsoft.Communication/emailServices@2023-04-01' existing = {
+  name: getEmailServiceName(subscription().id, projectName, environment)
+  scope: resourceGroup(getSharedName(projectName, environment))
+}
+
+resource azureManagedDomain 'Microsoft.Communication/emailServices/domains@2023-04-01' existing = {
+  parent: emailService
+  name: 'AzureManagedDomain'
 }
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
@@ -80,6 +94,8 @@ module apps './service/apps.bicep' = [for (service, i) in services: {
     applicationInsightsConnectionString: applicationInsights.properties.ConnectionString
     serviceBusNamespace: getServiceBusNamespace(subscription().id, projectName, environment)
     keyVaultUrl: keyVault.properties.vaultUri
+    communicationEndpoint: 'https://${communicationService.properties.hostName}'
+    emailSenderAddress: 'DoNotReply@${azureManagedDomain.properties.fromSenderDomain}'
     apiServiceEnvironmentVariables: apiServiceEnvironmentVariables
     tag: tag
   }

@@ -6,7 +6,7 @@ namespace Infrastructure.Implementations;
 
 public class AiPromptOrchestrator(
     IAiAgentFactory agentFactory,
-    IAiPromptResponsePublisher responsePublisher,
+    IAiPromptReportPublisher reportPublisher,
     ILogger<AiPromptOrchestrator> logger) : IAiPromptOrchestrator
 {
     public async Task<PromptResponse> PromptAsync(PromptRequest request)
@@ -14,7 +14,7 @@ public class AiPromptOrchestrator(
         var agents = agentFactory.Build(request);
         var responses = await Task.WhenAll(agents.Select(agent => PromptAgentAsync(agent, request.Prompt)));
         var promptResponse = new PromptResponse(responses);
-        await responsePublisher.PublishAsync(promptResponse);
+        await reportPublisher.PublishAsync(new PromptReport(request.Prompt, promptResponse, request.Email));
         return promptResponse;
     }
 

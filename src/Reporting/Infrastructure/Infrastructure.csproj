@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Communication\Communication\Communication.csproj" />
     <ProjectReference Include="..\..\Configuration\Configuration\Configuration.csproj" />
     <ProjectReference Include="..\..\Contracts\Contracts\Contracts.csproj" />
     <ProjectReference Include="..\..\Exceptions\Exceptions\Exceptions.csproj" />

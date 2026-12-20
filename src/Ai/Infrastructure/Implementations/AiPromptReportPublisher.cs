@@ -7,26 +7,26 @@ using Microsoft.Extensions.Options;
 
 namespace Infrastructure.Implementations;
 
-public class AiPromptResponsePublisher(
+public class AiPromptReportPublisher(
     IMessagePublisher messagePublisher,
     IOptions<AiServiceBusOptions> options,
-    ILogger<AiPromptResponsePublisher> logger) : IAiPromptResponsePublisher
+    ILogger<AiPromptReportPublisher> logger) : IAiPromptReportPublisher
 {
-    public async Task PublishAsync(PromptResponse response)
+    public async Task PublishAsync(PromptReport report)
     {
         var topicName = options.Value.TopicName;
 
         try
         {
-            await messagePublisher.PublishAsync(topicName, response);
+            await messagePublisher.PublishAsync(topicName, report);
         }
         catch (Exception exception)
         {
             logger.LogError(
                 exception,
-                "Failed to publish prompt response to topic '{Topic}' with {AgentResponseCount} agent responses.",
+                "Failed to publish prompt report to topic '{Topic}' with {AgentResponseCount} agent responses.",
                 topicName,
-                response.Responses.Count);
+                report.Response.Responses.Count);
         }
     }
 }

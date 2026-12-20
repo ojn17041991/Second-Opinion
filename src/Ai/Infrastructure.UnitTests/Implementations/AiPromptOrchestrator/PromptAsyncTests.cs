@@ -132,10 +132,10 @@ public class PromptAsyncTests
     }
 
     [Fact]
-    public async Task PromptAsync_ValidRequest_PublishesReturnedResponse()
+    public async Task PromptAsync_ValidRequest_PublishesReportWithReturnedResponse()
     {
         // Arrange
-        var publisher = new FakeAiPromptResponsePublisher();
+        var publisher = new FakeAiPromptReportPublisher();
         var orchestrator = BuildOrchestrator(
             new FakeAiAgentFactory(new FakeAiAgent(AiModel.Claude, "claude reply")),
             publisher);
@@ -144,14 +144,52 @@ public class PromptAsyncTests
         var result = await orchestrator.PromptAsync(BuildRequest());
 
         // Assert
-        Assert.Same(result, publisher.PublishedResponse);
+        Assert.Same(result, publisher.PublishedReport!.Response);
     }
 
     [Fact]
-    public async Task PromptAsync_MultipleAgents_PublishesSingleResponseWithAllAgentResponses()
+    public async Task PromptAsync_ValidRequest_PublishesReportWithPrompt()
     {
         // Arrange
-        var publisher = new FakeAiPromptResponsePublisher();
+        var publisher = new FakeAiPromptReportPublisher();
+        var orchestrator = BuildOrchestrator(
+            new FakeAiAgentFactory(new FakeAiAgent(AiModel.Claude, "claude reply")),
+            publisher);
+
+        // Act
+        await orchestrator.PromptAsync(BuildRequest());
+
+        // Assert
+        Assert.Equal(Prompt, publisher.PublishedReport!.Prompt);
+    }
+
+    [Fact]
+    public async Task PromptAsync_RequestWithEmail_PublishesReportWithEmail()
+    {
+        // Arrange
+        var publisher = new FakeAiPromptReportPublisher();
+        var orchestrator = BuildOrchestrator(
+            new FakeAiAgentFactory(new FakeAiAgent(AiModel.Claude, "claude reply")),
+            publisher);
+        var request = new PromptRequest
+        {
+            Prompt = Prompt,
+            Models = new HashSet<AiModel> { AiModel.Claude },
+            Email = "user@example.com"
+        };
+
+        // Act
+        await orchestrator.PromptAsync(request);
+
+        // Assert
+        Assert.Equal("user@example.com", publisher.PublishedReport!.Email);
+    }
+
+    [Fact]
+    public async Task PromptAsync_MultipleAgents_PublishesSingleReportWithAllAgentResponses()
+    {
+        // Arrange
+        var publisher = new FakeAiPromptReportPublisher();
         var orchestrator = BuildOrchestrator(
             new FakeAiAgentFactory(
                 new FakeAiAgent(AiModel.Claude, "claude reply"),
@@ -162,13 +200,13 @@ public class PromptAsyncTests
         await orchestrator.PromptAsync(BuildRequest());
 
         // Assert
-        Assert.Equal(2, publisher.PublishedResponse!.Responses.Count);
+        Assert.Equal(2, publisher.PublishedReport!.Response.Responses.Count);
     }
 
     private static Sut BuildOrchestrator(
         IAiAgentFactory factory,
-        IAiPromptResponsePublisher? publisher = null) =>
-        new(factory, publisher ?? new FakeAiPromptResponsePublisher(), NullLogger<Sut>.Instance);
+        IAiPromptReportPublisher? publisher = null) =>
+        new(factory, publisher ?? new FakeAiPromptReportPublisher(), NullLogger<Sut>.Instance);
 
     private static PromptRequest BuildRequest() =>
         new() { Prompt = Prompt, Models = new HashSet<AiModel> { AiModel.Claude } };
@@ -184,13 +222,13 @@ public class PromptAsyncTests
         }
     }
 
-    private sealed class FakeAiPromptResponsePublisher : IAiPromptResponsePublisher
+    private sealed class FakeAiPromptReportPublisher : IAiPromptReportPublisher
     {
-        public PromptResponse? PublishedResponse { get; private set; }
+        public PromptReport? PublishedReport { get; private set; }
 
-        public Task PublishAsync(PromptResponse response)
+        public Task PublishAsync(PromptReport report)
         {
-            PublishedResponse = response;
+            PublishedReport = report;
             return Task.CompletedTask;
         }
     }
