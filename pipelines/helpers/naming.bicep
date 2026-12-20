@@ -34,6 +34,14 @@ func getKeyVaultName(subscriptionId string, projectName string, environment stri
   'kv-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
 
 @export()
+func getEmailServiceName(subscriptionId string, projectName string, environment string) string =>
+  'ecs-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
+
+@export()
+func getCommunicationServiceName(subscriptionId string, projectName string, environment string) string =>
+  'acs-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
+
+@export()
 func getLogAnalyticsWorkspaceName(projectName string, environment string) string =>
   'law-${projectName}-${environment}'
 
