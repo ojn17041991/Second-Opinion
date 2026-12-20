@@ -13,8 +13,14 @@ param projectName string
 @description('Container image tag to deploy. Must be supplied at deployment time.')
 param tag string = ''
 
+@description('Whether external ingress should only accept the IP ranges in ips.json.')
+param enforceIpRestrictions bool = false
+
 @description('Service definitions loaded from services.json file.')
 var services = json(loadTextContent('../services.json')).services
+
+@description('IP ranges in CIDR notation allowed to reach external ingress, loaded from ips.json file.')
+var allowedIpRanges = json(loadTextContent('../ips.json')).allowedIpRanges
 
 @description('Internal addresses of API services in the Container Apps environment.')
 var apiServiceEnvironmentVariables = map(filter(services, service => service.type == 'api' && !service.externalIngress), service => {
@@ -66,6 +72,8 @@ module apps './service/apps.bicep' = [for (service, i) in services: {
     projectName: projectName
     serviceName: service.name
     externalIngress: service.externalIngress
+    enforceIpRestrictions: enforceIpRestrictions
+    allowedIpRanges: allowedIpRanges
     managedIdentityId: rbac[i].outputs.managedIdentityId
     managedIdentityClientId: rbac[i].outputs.managedIdentityClientId
     containerAppEnvironmentId: containerAppEnvironment.id
