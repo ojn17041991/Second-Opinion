@@ -11,7 +11,7 @@ param environment string
 param projectName string
 
 @description('Data residency location for Communication Services and Email resources.')
-param dataLocation string = 'United Kingdom'
+param dataLocation string = 'UK'
 
 @description('Name of the Azure-managed email domain (*.azurecomm.net). Fixed by the service.')
 var azureManagedDomainName = 'AzureManagedDomain'

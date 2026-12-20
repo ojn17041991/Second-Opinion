@@ -1,15 +1,10 @@
-# Infrastructure commands
-
-Run these from the repository root. They use the dev parameter file.
-
 ## Build
 
 ```powershell
 az bicep build --file pipelines/infra/orchestrator.bicep
-az bicep build-params --file pipelines/infra/params/dev.bicepparam --outfile $env:TEMP\infra-dev.json
 ```
 
-## What-if (dev)
+## Dry Run
 
 ```powershell
 az deployment sub what-if `
@@ -18,7 +13,7 @@ az deployment sub what-if `
   --parameters pipelines/infra/params/dev.bicepparam
 ```
 
-## Deploy (dev)
+## Deploy
 
 ```powershell
 az deployment sub create `
