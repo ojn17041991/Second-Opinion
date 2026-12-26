@@ -1,0 +1,76 @@
+<Solution>
+  <Folder Name="/Ai/">
+    <Project Path="Ai/Api.UnitTests/Api.UnitTests.csproj" />
+    <Project Path="Ai/Api/Api.csproj" />
+    <Project Path="Ai/Application.UnitTests/Application.UnitTests.csproj" />
+    <Project Path="Ai/Application/Application.csproj" />
+    <Project Path="Ai/Domain.UnitTests/Domain.UnitTests.csproj" />
+    <Project Path="Ai/Domain/Domain.csproj" />
+    <Project Path="Ai/Infrastructure.UnitTests/Infrastructure.UnitTests.csproj" />
+    <Project Path="Ai/Infrastructure/Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/ApiTemplate/">
+    <Project Path="ApiTemplate/Api.UnitTests/Api.UnitTests.csproj" />
+    <Project Path="ApiTemplate/Api/Api.csproj" />
+    <Project Path="ApiTemplate/Application.UnitTests/Application.UnitTests.csproj" />
+    <Project Path="ApiTemplate/Application/Application.csproj" />
+    <Project Path="ApiTemplate/Domain.UnitTests/Domain.UnitTests.csproj" />
+    <Project Path="ApiTemplate/Domain/Domain.csproj" />
+    <Project Path="ApiTemplate/Infrastructure.UnitTests/Infrastructure.UnitTests.csproj" />
+    <Project Path="ApiTemplate/Infrastructure/Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Communication/">
+    <Project Path="Communication/Communication.UnitTests/Communication.UnitTests.csproj" />
+    <Project Path="Communication/Communication/Communication.csproj" />
+  </Folder>
+  <Folder Name="/Configuration/">
+    <Project Path="Configuration/Configuration.UnitTests/Configuration.UnitTests.csproj" />
+    <Project Path="Configuration/Configuration/Configuration.csproj" />
+  </Folder>
+  <Folder Name="/Contracts/">
+    <Project Path="Contracts/Contracts.UnitTests/Contracts.UnitTests.csproj" />
+    <Project Path="Contracts/Contracts/Contracts.csproj" />
+  </Folder>
+  <Folder Name="/Exceptions/">
+    <Project Path="Exceptions/Exceptions.UnitTests/Exceptions.UnitTests.csproj" />
+    <Project Path="Exceptions/Exceptions/Exceptions.csproj" />
+  </Folder>
+  <Folder Name="/Gateway/">
+    <Project Path="Gateway/Api.UnitTests/Api.UnitTests.csproj" />
+    <Project Path="Gateway/Api/Api.csproj" />
+    <Project Path="Gateway/Application.UnitTests/Application.UnitTests.csproj" />
+    <Project Path="Gateway/Application/Application.csproj" />
+    <Project Path="Gateway/Domain.UnitTests/Domain.UnitTests.csproj" />
+    <Project Path="Gateway/Domain/Domain.csproj" />
+    <Project Path="Gateway/Infrastructure.UnitTests/Infrastructure.UnitTests.csproj" />
+    <Project Path="Gateway/Infrastructure/Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Messaging/">
+    <Project Path="Messaging/Messaging.UnitTests/Messaging.UnitTests.csproj" />
+    <Project Path="Messaging/Messaging/Messaging.csproj" />
+  </Folder>
+  <Folder Name="/Reporting/">
+    <Project Path="Reporting/Application.UnitTests/Application.UnitTests.csproj" />
+    <Project Path="Reporting/Application/Application.csproj" />
+    <Project Path="Reporting/Domain.UnitTests/Domain.UnitTests.csproj" />
+    <Project Path="Reporting/Domain/Domain.csproj" />
+    <Project Path="Reporting/Infrastructure.UnitTests/Infrastructure.UnitTests.csproj" />
+    <Project Path="Reporting/Infrastructure/Infrastructure.csproj" />
+    <Project Path="Reporting/Worker.UnitTests/Worker.UnitTests.csproj" />
+    <Project Path="Reporting/Worker/Worker.csproj" />
+  </Folder>
+  <Folder Name="/Secrets/">
+    <Project Path="Secrets/Secrets.UnitTests/Secrets.UnitTests.csproj" />
+    <Project Path="Secrets/Secrets/Secrets.csproj" />
+  </Folder>
+  <Folder Name="/WorkerTemplate/">
+    <Project Path="WorkerTemplate/Application.UnitTests/Application.UnitTests.csproj" />
+    <Project Path="WorkerTemplate/Application/Application.csproj" />
+    <Project Path="WorkerTemplate/Domain.UnitTests/Domain.UnitTests.csproj" />
+    <Project Path="WorkerTemplate/Domain/Domain.csproj" />
+    <Project Path="WorkerTemplate/Infrastructure.UnitTests/Infrastructure.UnitTests.csproj" />
+    <Project Path="WorkerTemplate/Infrastructure/Infrastructure.csproj" />
+    <Project Path="WorkerTemplate/Worker.UnitTests/Worker.UnitTests.csproj" />
+    <Project Path="WorkerTemplate/Worker/Worker.csproj" />
+  </Folder>
+</Solution>
