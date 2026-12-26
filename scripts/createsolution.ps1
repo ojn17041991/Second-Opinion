@@ -4,7 +4,8 @@ Creates a new API or worker service from a template.
 
 .DESCRIPTION
 Prompts for a service type and name, copies the matching template into src,
-and adds the service to pipelines\cicd\services.json.
+adds the service to pipelines\cicd\services.json, and adds its projects to
+src\Second-Opinion.slnx under a /<name>/ solution folder.
 
 .EXAMPLE
 .\scripts\createsolution.ps1
@@ -17,6 +18,7 @@ $ServiceTypes = @{
 $NamePattern = '^[A-Za-z][A-Za-z0-9]*$'
 $RepoRootLocation = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $ServicesFile = Join-Path $RepoRootLocation 'pipelines\cicd\services.json'
+$SolutionFile = Join-Path $RepoRootLocation 'src\Second-Opinion.slnx'
 
 function Read-ServiceType {
     do {
@@ -106,6 +108,22 @@ function Rename-TemplateItems {
         ForEach-Object { Rename-Item $_.FullName $_.Name.Replace($TemplateName, $Name) }
 }
 
+function Add-ServiceToSolution {
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][string]$Location
+    )
+
+    $projects = Get-ChildItem $Location -Recurse -Filter '*.csproj' -File |
+        Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' } |
+        ForEach-Object { $_.FullName }
+
+    dotnet sln $SolutionFile add $projects --solution-folder "/$Name/"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to add $Name to $SolutionFile."
+    }
+}
+
 function ConvertTo-ServicesJson {
     param([Parameter(Mandatory)]$Services)
 
@@ -162,6 +180,7 @@ Copy-TemplateFiles -TemplateLocation $templateLocation -DestinationLocation $ser
 Update-TemplateContent -Location $serviceLocation -TemplateName $templateName -Name $name
 Rename-TemplateItems -Location $serviceLocation -TemplateName $templateName -Name $name
 Add-ServiceEntry -Name $name -Type $type -Services $services
+Add-ServiceToSolution -Name $name -Location $serviceLocation
 
 Write-Host "Created $name $type service." -ForegroundColor Green
 
