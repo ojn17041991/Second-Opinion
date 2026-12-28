@@ -11,6 +11,17 @@
         "isDefault": true
       },
       "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Test All",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["test", "src\\Second-Opinion.slnx"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
     }
   ]
 }
