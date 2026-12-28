@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Gateway Api",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/Gateway/Api/Api.csproj",
+      "launchConfigurationId": "http"
+    },
+    {
+      "name": "Ai Api",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/Ai/Api/Api.csproj",
+      "launchConfigurationId": "http"
+    },
+    {
+      "name": "Reporting Worker",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/Reporting/Worker/Worker.csproj"
+    }
+  ]
+}
