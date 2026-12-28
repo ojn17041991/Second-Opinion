@@ -21,6 +21,7 @@ $RepoRootLocation = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $ServicesFile = Join-Path $RepoRootLocation 'pipelines\cicd\services.json'
 $SolutionFile = Join-Path $RepoRootLocation 'src\Second-Opinion.slnx'
 $LaunchFile = Join-Path $RepoRootLocation '.vscode\launch.json'
+$AllServicesCompound = 'All Services'
 
 function Read-ServiceType {
     do {
@@ -149,6 +150,17 @@ function Add-ServiceLaunchConfiguration {
         projectPath = "`${workspaceFolder}/src/$Name/$hostFolder/$hostFolder.csproj"
     }
 
+    $compound = @($launch.compounds | Where-Object { $_ -and $_.name -eq $AllServicesCompound }) | Select-Object -First 1
+    if ($compound) {
+        $compound.configurations = @($compound.configurations) + $configName
+    }
+    else {
+        $launch | Add-Member -NotePropertyName compounds -NotePropertyValue (@($launch.compounds | Where-Object { $_ }) + [pscustomobject]@{
+            name           = $AllServicesCompound
+            configurations = @($configName)
+        }) -Force
+    }
+
     $encoding = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($LaunchFile, (ConvertTo-LaunchJson -Launch $launch), $encoding)
 }
@@ -163,7 +175,22 @@ function ConvertTo-LaunchJson {
         @('        {', ($properties -join ",`n"), '        }') -join "`n"
     }
 
-    return "{`n    `"version`": `"$($Launch.version)`",`n    `"configurations`": [`n" + ($entries -join ",`n") + "`n    ]`n}`n"
+    $json = "{`n    `"version`": `"$($Launch.version)`",`n    `"configurations`": [`n" + ($entries -join ",`n") + "`n    ]"
+
+    $compoundEntries = foreach ($compound in @($Launch.compounds | Where-Object { $_ })) {
+        $names = (@($compound.configurations) | ForEach-Object { "`"$_`"" }) -join ', '
+        @(
+            '        {'
+            "            `"name`": `"$($compound.name)`","
+            "            `"configurations`": [$names]"
+            '        }'
+        ) -join "`n"
+    }
+    if ($compoundEntries) {
+        $json += ",`n    `"compounds`": [`n" + ($compoundEntries -join ",`n") + "`n    ]"
+    }
+
+    return $json + "`n}`n"
 }
 
 function ConvertTo-ServicesJson {
