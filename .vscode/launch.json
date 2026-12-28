@@ -21,5 +21,11 @@
       "request": "launch",
       "projectPath": "${workspaceFolder}/src/Reporting/Worker/Worker.csproj"
     }
+  ],
+  "compounds": [
+    {
+      "name": "All Services",
+      "configurations": ["Gateway Api", "Ai Api", "Reporting Worker"]
+    }
   ]
 }
