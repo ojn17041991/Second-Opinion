@@ -18,7 +18,8 @@ public class SendAsyncTests
     {
         // Arrange
         var method = new HttpMethod(verb);
-        var handler = new StubHandler(new HttpResponseMessage(HttpStatusCode.NoContent));
+        using var response = new HttpResponseMessage(HttpStatusCode.NoContent);
+        using var handler = new StubHandler(response);
         var sender = CreateSender(handler);
 
         // Act
@@ -33,7 +34,8 @@ public class SendAsyncTests
     public async Task SendAsync_WithMessage_SerialisesBodyAsJson()
     {
         // Arrange
-        var handler = new StubHandler(new HttpResponseMessage(HttpStatusCode.NoContent));
+        using var response = new HttpResponseMessage(HttpStatusCode.NoContent);
+        using var handler = new StubHandler(response);
         var sender = CreateSender(handler);
 
         // Act
@@ -47,7 +49,9 @@ public class SendAsyncTests
     public async Task SendAsync_WithBaseAddressWithoutTrailingSlash_ThrowsArgumentException()
     {
         // Arrange
-        var sender = CreateSender(new StubHandler(new HttpResponseMessage(HttpStatusCode.NoContent)));
+        using var response = new HttpResponseMessage(HttpStatusCode.NoContent);
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
@@ -61,7 +65,9 @@ public class SendAsyncTests
     public async Task SendAsync_WithRouteStartingWithSlash_ThrowsArgumentException()
     {
         // Arrange
-        var sender = CreateSender(new StubHandler(new HttpResponseMessage(HttpStatusCode.NoContent)));
+        using var response = new HttpResponseMessage(HttpStatusCode.NoContent);
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
@@ -75,7 +81,8 @@ public class SendAsyncTests
     public async Task SendAsync_WithoutMessage_SendsRequestWithNoBody()
     {
         // Arrange
-        var handler = new StubHandler(new HttpResponseMessage(HttpStatusCode.NoContent));
+        using var response = new HttpResponseMessage(HttpStatusCode.NoContent);
+        using var handler = new StubHandler(response);
         var sender = CreateSender(handler);
 
         // Act
@@ -91,11 +98,12 @@ public class SendAsyncTests
     public async Task SendAsync_WithoutMessageExpectingResponse_ReturnsDeserialisedResponse()
     {
         // Arrange
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent("{\"Id\":42}", Encoding.UTF8, "application/json")
         };
-        var sender = CreateSender(new StubHandler(response));
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var result = await sender.SendAsync<Reply>(HttpMethod.Get, BaseAddress, "orders/42");
@@ -108,11 +116,12 @@ public class SendAsyncTests
     public async Task SendAsync_WithNonSuccessStatus_ThrowsHttpRequestExceptionWithStatusCode()
     {
         // Arrange
-        var response = new HttpResponseMessage(HttpStatusCode.BadRequest)
+        using var response = new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
             Content = new StringContent("{\"title\":\"Invalid\"}", Encoding.UTF8, "application/problem+json")
         };
-        var sender = CreateSender(new StubHandler(response));
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
@@ -127,11 +136,12 @@ public class SendAsyncTests
     {
         // Arrange
         var longBody = new string('x', 2000);
-        var response = new HttpResponseMessage(HttpStatusCode.InternalServerError)
+        using var response = new HttpResponseMessage(HttpStatusCode.InternalServerError)
         {
             Content = new StringContent(longBody, Encoding.UTF8, "text/plain")
         };
-        var sender = CreateSender(new StubHandler(response));
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
@@ -145,11 +155,12 @@ public class SendAsyncTests
     public async Task SendAsync_WithMessageExpectingResponse_ReturnsDeserialisedResponse()
     {
         // Arrange
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent("{\"Id\":7}", Encoding.UTF8, "application/json")
         };
-        var sender = CreateSender(new StubHandler(response));
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var result = await sender.SendAsync<object, Reply>(HttpMethod.Post, BaseAddress, "orders", new { Id = 1 });
@@ -162,11 +173,12 @@ public class SendAsyncTests
     public async Task SendAsync_WithNonJsonResponse_ThrowsHttpRequestException()
     {
         // Arrange
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent("plain text", Encoding.UTF8, "text/plain")
         };
-        var sender = CreateSender(new StubHandler(response));
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
@@ -180,11 +192,12 @@ public class SendAsyncTests
     public async Task SendAsync_WithoutContentType_ThrowsHttpRequestException()
     {
         // Arrange
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new ByteArrayContent(Encoding.UTF8.GetBytes("{\"Id\":1}"))
         };
-        var sender = CreateSender(new StubHandler(response));
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
@@ -198,11 +211,12 @@ public class SendAsyncTests
     public async Task SendAsync_WithNullJsonBody_ThrowsHttpRequestExceptionWithEmptyBodyMessage()
     {
         // Arrange
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent("null", Encoding.UTF8, "application/json")
         };
-        var sender = CreateSender(new StubHandler(response));
+        using var handler = new StubHandler(response);
+        var sender = CreateSender(handler);
 
         // Act
         var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>

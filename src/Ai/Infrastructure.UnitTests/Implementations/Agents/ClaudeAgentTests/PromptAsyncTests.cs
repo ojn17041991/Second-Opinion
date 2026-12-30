@@ -19,7 +19,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidResponse_ReturnsParsedText()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -33,7 +33,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_UsesPostMethod()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -47,7 +47,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_RequestsMessagesRoute()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -61,7 +61,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_SendsApiKeyHeader()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -75,7 +75,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_SendsApiVersionHeader()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -89,7 +89,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_BodyContainsPromptAsUserMessage()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -104,7 +104,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_BodyContainsModel()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -118,7 +118,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_BodyContainsMaxTokens()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler);
 
         // Act
@@ -132,7 +132,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ErrorStatusCode_ThrowsHttpRequestException()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.InternalServerError, "{}");
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.InternalServerError, "{}");
         var agent = BuildAgent(handler);
 
         // Act & Assert
@@ -143,7 +143,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_RequestsNamedHttpClient()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var factory = new FakeHttpClientFactory(handler);
         var agent = new Sut(factory, BuildClaudeOptions(), MsOptions.Create(new AiAgentOptions { TimeoutSeconds = 30 }), new ClaudeParser());
 

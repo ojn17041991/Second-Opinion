@@ -12,7 +12,7 @@ public class ExecuteAsyncTests
     {
         // Arrange
         var consumer = new FakeMessageConsumer();
-        var worker = CreateWorker(consumer, topic: "orders");
+        using var worker = CreateWorker(consumer, topic: "orders");
 
         // Act
         await worker.StartAsync(CancellationToken.None);
@@ -27,7 +27,7 @@ public class ExecuteAsyncTests
     {
         // Arrange
         var consumer = new FakeMessageConsumer();
-        var worker = CreateWorker(consumer, subscription: "worker");
+        using var worker = CreateWorker(consumer, subscription: "worker");
 
         // Act
         await worker.StartAsync(CancellationToken.None);
@@ -42,7 +42,7 @@ public class ExecuteAsyncTests
     {
         // Arrange
         var consumer = new FakeMessageConsumer();
-        var worker = CreateWorker(consumer);
+        using var worker = CreateWorker(consumer);
         using var cancellationTokenSource = new CancellationTokenSource();
 
         // Act

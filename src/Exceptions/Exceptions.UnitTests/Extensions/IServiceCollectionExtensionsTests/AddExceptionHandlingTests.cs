@@ -59,7 +59,8 @@ public class AddExceptionHandlingTests
         var services = new ServiceCollection();
         _ = services.AddLogging();
         _ = services.AddMetrics();
-        _ = services.AddSingleton(new DiagnosticListener("Test"));
+        using var listener = new DiagnosticListener("Test");
+        _ = services.AddSingleton(listener);
         _ = services.AddExceptionHandling();
 
         using var provider = services.BuildServiceProvider();

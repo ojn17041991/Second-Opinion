@@ -19,7 +19,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidResponse_ReturnsParsedText()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
@@ -33,7 +33,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_UsesPostMethod()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
@@ -47,7 +47,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_RequestsGenerateContentRoute()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
@@ -61,7 +61,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ModelContainsSlash_EscapesModelInRoute()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler, "models/gemini-test");
 
         // Act
@@ -75,7 +75,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_SendsApiKeyHeader()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
@@ -89,7 +89,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_BodyContainsPromptAsTextPart()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
@@ -104,7 +104,7 @@ public class PromptAsyncTests
     public async Task PromptAsync_ErrorStatusCode_ThrowsHttpRequestException()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.BadRequest, "{}");
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.BadRequest, "{}");
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act & Assert

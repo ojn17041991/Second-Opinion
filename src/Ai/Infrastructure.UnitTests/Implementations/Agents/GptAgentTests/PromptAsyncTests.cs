@@ -22,8 +22,9 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidResponse_ReturnsCompletionText()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
-        var agent = BuildAgent(handler);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var httpClient = new HttpClient(handler, disposeHandler: false);
+        var agent = BuildAgent(httpClient);
 
         // Act
         var result = await agent.PromptAsync(Prompt);
@@ -36,8 +37,9 @@ public class PromptAsyncTests
     public async Task PromptAsync_ValidPrompt_SendsPromptAsUserMessage()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
-        var agent = BuildAgent(handler);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, ValidResponse);
+        using var httpClient = new HttpClient(handler, disposeHandler: false);
+        var agent = BuildAgent(httpClient);
 
         // Act
         _ = await agent.PromptAsync(Prompt);
@@ -52,14 +54,15 @@ public class PromptAsyncTests
     public async Task PromptAsync_EmptyCompletion_ThrowsInvalidOperationException()
     {
         // Arrange
-        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, EmptyResponse);
-        var agent = BuildAgent(handler);
+        using var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, EmptyResponse);
+        using var httpClient = new HttpClient(handler, disposeHandler: false);
+        var agent = BuildAgent(httpClient);
 
         // Act & Assert
         _ = await Assert.ThrowsAsync<InvalidOperationException>(() => agent.PromptAsync(Prompt));
     }
 
-    private static Sut BuildAgent(FakeHttpMessageHandler handler)
+    private static Sut BuildAgent(HttpClient httpClient)
     {
         var client = new ChatClient(
             "gpt-test",
@@ -67,7 +70,7 @@ public class PromptAsyncTests
             new OpenAIClientOptions
             {
                 Endpoint = new Uri(FakeHttpClientFactory.BaseUrl),
-                Transport = new HttpClientPipelineTransport(new HttpClient(handler, disposeHandler: false))
+                Transport = new HttpClientPipelineTransport(httpClient)
             });
 
         return new Sut(client, MsOptions.Create(new AiAgentOptions { TimeoutSeconds = 30 }));
