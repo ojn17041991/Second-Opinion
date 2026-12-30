@@ -20,6 +20,9 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(AiHttpOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<AiHttpOptions>();

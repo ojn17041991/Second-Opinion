@@ -15,6 +15,8 @@ namespace Configuration.Extensions
         /// <exception cref="InvalidOperationException">The configuration section is missing.</exception>
         public static void ValidateConfigurationSection(this IConfigurationSection section)
         {
+            ArgumentNullException.ThrowIfNull(section);
+
             if (!section.Exists())
             {
                 throw new InvalidOperationException(
@@ -31,6 +33,8 @@ namespace Configuration.Extensions
         /// <exception cref="InvalidOperationException">One or more required properties are missing or blank.</exception>
         public static void ValidateConfigurationProperties<T>(this IConfigurationSection section) where T : class
         {
+            ArgumentNullException.ThrowIfNull(section);
+
             var properties = typeof(T)
                 .GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
                 .Where(p => p.CanRead);

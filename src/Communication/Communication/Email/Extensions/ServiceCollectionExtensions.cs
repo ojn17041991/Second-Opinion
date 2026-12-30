@@ -27,6 +27,9 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration,
         TokenCredential credential)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(EmailOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<EmailOptions>();

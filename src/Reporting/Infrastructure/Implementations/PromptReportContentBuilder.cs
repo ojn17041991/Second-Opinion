@@ -12,6 +12,8 @@ public class PromptReportContentBuilder : IPromptReportContentBuilder
 
     public PromptReportContent Build(PromptReport report)
     {
+        ArgumentNullException.ThrowIfNull(report);
+
         var builder = new StringBuilder();
         _ = builder.AppendLine("Prompt:");
         _ = builder.AppendLine(report.Prompt);

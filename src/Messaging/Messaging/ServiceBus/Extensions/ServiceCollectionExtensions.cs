@@ -28,6 +28,9 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration,
         TokenCredential credential)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(ServiceBusOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<ServiceBusOptions>();

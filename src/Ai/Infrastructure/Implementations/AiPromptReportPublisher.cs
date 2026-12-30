@@ -14,6 +14,8 @@ public class AiPromptReportPublisher(
 {
     public async Task PublishAsync(PromptReport report)
     {
+        ArgumentNullException.ThrowIfNull(report);
+
         var topicName = options.Value.TopicName;
 
         try

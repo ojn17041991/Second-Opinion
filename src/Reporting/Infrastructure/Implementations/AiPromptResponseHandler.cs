@@ -14,6 +14,8 @@ public class AiPromptResponseHandler(
 {
     public override async Task HandleAsync(PromptReport message, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(message);
+
         if (string.IsNullOrWhiteSpace(message.Email))
         {
             logger.LogInformation("Prompt report has no email address, skipping email.");
