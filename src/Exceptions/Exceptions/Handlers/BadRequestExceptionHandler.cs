@@ -23,6 +23,8 @@ public sealed class BadRequestExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(exception);
+
         if (exception is not BadRequestException)
         {
             return false;

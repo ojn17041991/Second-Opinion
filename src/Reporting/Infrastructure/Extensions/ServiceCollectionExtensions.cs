@@ -20,11 +20,14 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(ServiceBusOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<ServiceBusOptions>();
 
-        services
+        _ = services
             .AddOptions<ServiceBusOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();

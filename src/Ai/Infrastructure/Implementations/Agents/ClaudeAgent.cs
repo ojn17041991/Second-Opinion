@@ -32,8 +32,8 @@ public class ClaudeAgent(
 
         using var client = httpClientFactory.CreateClient(nameof(ClaudeAgent));
         using var response = await client.SendAsync(request, timeout.Token);
-        
-        response.EnsureSuccessStatusCode();
+
+        _ = response.EnsureSuccessStatusCode();
 
         var result = await response.Content.ReadFromJsonAsync<ClaudeMessageResponse>(timeout.Token);
         return responseParser.Parse(result);

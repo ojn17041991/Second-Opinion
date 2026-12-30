@@ -11,8 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 if (!builder.Environment.IsDevelopment())
 {
-    builder.Services.AddApplicationInsightsTelemetry();
-    builder.Logging.AddApplicationInsights();
+    _ = builder.Services.AddApplicationInsightsTelemetry();
+    _ = builder.Logging.AddApplicationInsights();
 }
 
 TokenCredential credential;
@@ -49,8 +49,8 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    _ = app.MapOpenApi();
+    _ = app.MapScalarApiReference();
 }
 
 app.MapControllers();

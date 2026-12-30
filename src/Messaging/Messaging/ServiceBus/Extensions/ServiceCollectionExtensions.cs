@@ -28,23 +28,26 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration,
         TokenCredential credential)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(ServiceBusOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<ServiceBusOptions>();
 
-        services
+        _ = services
             .AddOptions<ServiceBusOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();
 
-        services.AddSingleton(sp =>
+        _ = services.AddSingleton(sp =>
         {
             var options = sp.GetRequiredService<IOptions<ServiceBusOptions>>();
             return new ServiceBusClient(options.Value.FullyQualifiedNamespace, credential);
         });
 
-        services.AddSingleton<IMessagePublisher, ServiceBusMessagePublisher>();
-        services.AddSingleton<IMessageConsumer, ServiceBusMessageConsumer>();
+        _ = services.AddSingleton<IMessagePublisher, ServiceBusMessagePublisher>();
+        _ = services.AddSingleton<IMessageConsumer, ServiceBusMessageConsumer>();
 
         return services;
     }

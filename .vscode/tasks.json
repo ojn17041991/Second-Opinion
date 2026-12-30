@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build All",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["build", "src\\Second-Opinion.slnx"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Rebuild All",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["build", "src\\Second-Opinion.slnx", "--no-incremental"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Test All",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["test", "src\\Second-Opinion.slnx"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

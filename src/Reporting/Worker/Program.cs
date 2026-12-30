@@ -13,7 +13,7 @@ var builder = Host.CreateApplicationBuilder(args);
 
 if (!builder.Environment.IsDevelopment())
 {
-    builder.Services.AddApplicationInsightsTelemetryWorkerService();
+    _ = builder.Services.AddApplicationInsightsTelemetryWorkerService();
 }
 
 TokenCredential credential;

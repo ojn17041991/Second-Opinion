@@ -16,8 +16,8 @@ public static class ServiceCollectionExtensions
     /// <returns>The same service collection so that additional registrations can be chained.</returns>
     public static IServiceCollection AddMessagingHttp(this IServiceCollection services)
     {
-        services.AddHttpClient();
-        services.AddSingleton<IHttpMessageSender, HttpMessageSender>();
+        _ = services.AddHttpClient();
+        _ = services.AddSingleton<IHttpMessageSender, HttpMessageSender>();
 
         return services;
     }

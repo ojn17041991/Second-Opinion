@@ -23,13 +23,16 @@ public static class ServiceCollectionExtensions
         IConfigurationManager configuration,
         TokenCredential credential)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(KeyVaultOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<KeyVaultOptions>();
 
-        configuration.AddAzureKeyVault(new Uri(section[nameof(KeyVaultOptions.Url)]!), credential);
+        _ = configuration.AddAzureKeyVault(new Uri(section[nameof(KeyVaultOptions.Url)]!), credential);
 
-        services
+        _ = services
             .AddOptions<KeyVaultOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();
