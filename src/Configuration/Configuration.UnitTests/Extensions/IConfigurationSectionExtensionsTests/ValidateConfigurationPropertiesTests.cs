@@ -308,6 +308,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
 
     internal sealed class WriteOnlyPropertyOptions
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Write-only instance property is required to exercise the validator's reflection path.")]
         public string? WriteOnlyProperty { set { } }
     }
 
