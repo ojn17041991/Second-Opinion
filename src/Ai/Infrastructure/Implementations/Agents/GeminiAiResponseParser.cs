@@ -9,7 +9,7 @@ public class GeminiAiResponseParser : IAiResponseParser<JsonDocument>
     public string Parse(JsonDocument? response)
     {
         var text = string.Empty;
-        
+
         if (response?.RootElement.TryGetProperty(GeminiConstants.Candidates, out var candidates) == true &&
             candidates.ValueKind == JsonValueKind.Array &&
             candidates.GetArrayLength() > 0 &&
