@@ -1,7 +1,7 @@
 using Configuration.Extensions;
 using Microsoft.Extensions.Configuration;
 
-namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
+namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTests
 {
     public class ValidateConfigurationSectionTests
     {

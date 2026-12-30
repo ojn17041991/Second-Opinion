@@ -6,7 +6,7 @@ using Contracts.Ai.Enums;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Infrastructure.UnitTests.Extensions.ServiceCollectionExtensions;
+namespace Infrastructure.UnitTests.Extensions.ServiceCollectionExtensionsTests;
 
 public class AddAiGptAgentTests
 {

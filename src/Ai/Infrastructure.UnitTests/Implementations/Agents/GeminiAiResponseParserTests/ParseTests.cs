@@ -2,7 +2,7 @@ using Infrastructure.Implementations.Agents;
 using System.Text.Json;
 using Sut = Infrastructure.Implementations.Agents.GeminiAiResponseParser;
 
-namespace Infrastructure.UnitTests.Implementations.Agents.GeminiAiResponseParser;
+namespace Infrastructure.UnitTests.Implementations.Agents.GeminiAiResponseParserTests;
 
 public class ParseTests
 {

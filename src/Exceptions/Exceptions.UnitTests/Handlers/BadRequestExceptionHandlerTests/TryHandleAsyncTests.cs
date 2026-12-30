@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Handler = Exceptions.Handlers.BadRequestExceptionHandler;
 
-namespace Exceptions.UnitTests.Handlers.BadRequestExceptionHandler;
+namespace Exceptions.UnitTests.Handlers.BadRequestExceptionHandlerTests;
 
 public class TryHandleAsyncTests
 {

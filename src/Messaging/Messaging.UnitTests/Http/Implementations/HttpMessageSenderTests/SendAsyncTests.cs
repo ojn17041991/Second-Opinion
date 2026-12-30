@@ -3,7 +3,7 @@ using System.Text;
 using Moq;
 using Sender = Messaging.Http.Implementations.HttpMessageSender;
 
-namespace Messaging.UnitTests.Http.Implementations.HttpMessageSender;
+namespace Messaging.UnitTests.Http.Implementations.HttpMessageSenderTests;
 
 public class SendAsyncTests
 {

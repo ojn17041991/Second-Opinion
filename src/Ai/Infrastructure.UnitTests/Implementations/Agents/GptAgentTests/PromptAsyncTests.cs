@@ -10,7 +10,7 @@ using System.Text.Json;
 using MsOptions = Microsoft.Extensions.Options.Options;
 using Sut = Infrastructure.Implementations.Agents.GptAgent;
 
-namespace Infrastructure.UnitTests.Implementations.Agents.GptAgent;
+namespace Infrastructure.UnitTests.Implementations.Agents.GptAgentTests;
 
 public class PromptAsyncTests
 {

@@ -3,7 +3,7 @@ using Moq;
 using Microsoft.Extensions.Logging.Abstractions;
 using Publisher = Messaging.ServiceBus.Implementations.ServiceBusMessagePublisher;
 
-namespace Messaging.UnitTests.ServiceBus.Implementations.ServiceBusMessagePublisher;
+namespace Messaging.UnitTests.ServiceBus.Implementations.ServiceBusMessagePublisherTests;
 
 public class PublishAsyncTests
 {
@@ -231,7 +231,7 @@ public class PublishAsyncTests
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
-            publisher.PublishAsync(topic, message!));
+            publisher.PublishAsync(topic, message));
 
         // Assert
         _ = Assert.IsType<ArgumentNullException>(exception);

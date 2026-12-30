@@ -2,7 +2,7 @@ using Contracts.Ai;
 using Contracts.Ai.Enums;
 using Sut = Infrastructure.Implementations.PromptReportContentBuilder;
 
-namespace Infrastructure.UnitTests.Implementations.PromptReportContentBuilder;
+namespace Infrastructure.UnitTests.Implementations.PromptReportContentBuilderTests;
 
 public class BuildTests
 {

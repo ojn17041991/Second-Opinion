@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Sut = Infrastructure.Implementations.AiPromptReportPublisher;
 
-namespace Infrastructure.UnitTests.Implementations.AiPromptReportPublisher;
+namespace Infrastructure.UnitTests.Implementations.AiPromptReportPublisherTests;
 
 public class PublishAsyncTests
 {

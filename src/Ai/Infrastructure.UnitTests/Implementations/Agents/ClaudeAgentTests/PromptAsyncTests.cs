@@ -8,7 +8,7 @@ using MsOptions = Microsoft.Extensions.Options.Options;
 using Sut = Infrastructure.Implementations.Agents.ClaudeAgent;
 using ClaudeParser = Infrastructure.Implementations.Agents.ClaudeAiResponseParser;
 
-namespace Infrastructure.UnitTests.Implementations.Agents.ClaudeAgent;
+namespace Infrastructure.UnitTests.Implementations.Agents.ClaudeAgentTests;
 
 public class PromptAsyncTests
 {

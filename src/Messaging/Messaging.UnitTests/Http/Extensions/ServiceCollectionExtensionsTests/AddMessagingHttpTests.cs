@@ -3,7 +3,7 @@ using Messaging.Http.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Sender = Messaging.Http.Implementations.HttpMessageSender;
 
-namespace Messaging.UnitTests.Http.Extensions.ServiceCollectionExtensions;
+namespace Messaging.UnitTests.Http.Extensions.ServiceCollectionExtensionsTests;
 
 public class AddMessagingHttpTests
 {

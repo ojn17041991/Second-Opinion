@@ -2,7 +2,7 @@ using Infrastructure.Implementations.Agents;
 using Infrastructure.Models;
 using Sut = Infrastructure.Implementations.Agents.ClaudeAiResponseParser;
 
-namespace Infrastructure.UnitTests.Implementations.Agents.ClaudeAiResponseParser;
+namespace Infrastructure.UnitTests.Implementations.Agents.ClaudeAiResponseParserTests;
 
 public class ParseTests
 {

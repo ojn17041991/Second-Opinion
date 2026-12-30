@@ -6,7 +6,7 @@ using Communication.Email.Options;
 using Microsoft.Extensions.Options;
 using Moq;
 
-namespace Communication.UnitTests.Email.Implementations.AcsEmailSender;
+namespace Communication.UnitTests.Email.Implementations.AcsEmailSenderTests;
 
 public class SendAsyncTests
 {

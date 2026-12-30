@@ -8,7 +8,7 @@ using MsOptions = Microsoft.Extensions.Options.Options;
 using Sut = Infrastructure.Implementations.Agents.GeminiAgent;
 using GeminiParser = Infrastructure.Implementations.Agents.GeminiAiResponseParser;
 
-namespace Infrastructure.UnitTests.Implementations.Agents.GeminiAgent;
+namespace Infrastructure.UnitTests.Implementations.Agents.GeminiAgentTests;
 
 public class PromptAsyncTests
 {

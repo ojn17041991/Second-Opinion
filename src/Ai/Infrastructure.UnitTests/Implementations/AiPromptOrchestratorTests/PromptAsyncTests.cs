@@ -5,7 +5,7 @@ using Infrastructure.UnitTests.Fakes;
 using Microsoft.Extensions.Logging.Abstractions;
 using Sut = Infrastructure.Implementations.AiPromptOrchestrator;
 
-namespace Infrastructure.UnitTests.Implementations.AiPromptOrchestrator;
+namespace Infrastructure.UnitTests.Implementations.AiPromptOrchestratorTests;
 
 public class PromptAsyncTests
 {

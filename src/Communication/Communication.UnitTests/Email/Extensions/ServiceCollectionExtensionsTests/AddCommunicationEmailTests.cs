@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
 
-namespace Communication.UnitTests.Email.Extensions.ServiceCollectionExtensions;
+namespace Communication.UnitTests.Email.Extensions.ServiceCollectionExtensionsTests;
 
 public class AddCommunicationEmailTests
 {

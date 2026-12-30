@@ -1,7 +1,7 @@
 using Messaging.ServiceBus.Abstractions;
 using System.Text.Json;
 
-namespace Messaging.UnitTests.ServiceBus.Abstractions.BaseMessageHandler;
+namespace Messaging.UnitTests.ServiceBus.Abstractions.BaseMessageHandlerTests;
 
 public class HandleAsyncTests
 {

@@ -6,7 +6,7 @@ using Infrastructure.UnitTests.Fakes;
 using Microsoft.Extensions.DependencyInjection;
 using Sut = Infrastructure.Implementations.AiAgentFactory;
 
-namespace Infrastructure.UnitTests.Implementations.AiAgentFactory;
+namespace Infrastructure.UnitTests.Implementations.AiAgentFactoryTests;
 
 public class BuildTests
 {

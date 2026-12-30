@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace Infrastructure.UnitTests.Extensions.ServiceCollectionExtensions;
+namespace Infrastructure.UnitTests.Extensions.ServiceCollectionExtensionsTests;
 
 public class AddAiAgentOptionsTests
 {

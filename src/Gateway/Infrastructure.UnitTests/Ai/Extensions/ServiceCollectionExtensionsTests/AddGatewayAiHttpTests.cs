@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace Infrastructure.UnitTests.Ai.Extensions.ServiceCollectionExtensions;
+namespace Infrastructure.UnitTests.Ai.Extensions.ServiceCollectionExtensionsTests;
 
 public class AddGatewayAiHttpTests
 {

@@ -5,7 +5,7 @@ using Messaging.Http.Abstractions;
 using Microsoft.Extensions.Options;
 using Sut = Infrastructure.Ai.Implementations.AiHttpSender;
 
-namespace Infrastructure.UnitTests.Ai.Implementations.AiHttpSender;
+namespace Infrastructure.UnitTests.Ai.Implementations.AiHttpSenderTests;
 
 public class SendPromptAsyncTests
 {

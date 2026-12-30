@@ -3,7 +3,7 @@ using Messaging.ServiceBus.Abstractions;
 using Microsoft.Extensions.Options;
 using Sut = Worker.Worker;
 
-namespace Worker.UnitTests.Worker.Worker;
+namespace Worker.UnitTests.Worker.WorkerTests;
 
 public class ExecuteAsyncTests
 {

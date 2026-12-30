@@ -10,7 +10,7 @@ using Moq;
 using Consumer = Messaging.ServiceBus.Implementations.ServiceBusMessageConsumer;
 using Publisher = Messaging.ServiceBus.Implementations.ServiceBusMessagePublisher;
 
-namespace Messaging.UnitTests.ServiceBus.Extensions.ServiceCollectionExtensions;
+namespace Messaging.UnitTests.ServiceBus.Extensions.ServiceCollectionExtensionsTests;
 
 public class AddMessagingServiceBusTests
 {

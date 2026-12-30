@@ -7,7 +7,7 @@ using Moq;
 using Secrets.KeyVault.Extensions;
 using Secrets.KeyVault.Options;
 
-namespace Secrets.UnitTests.KeyVault.Extensions.ServiceCollectionExtensions;
+namespace Secrets.UnitTests.KeyVault.Extensions.ServiceCollectionExtensionsTests;
 
 public class AddSecretsKeyVaultTests
 {

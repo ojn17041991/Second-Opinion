@@ -2,7 +2,7 @@ using Contracts.Ai.Enums;
 using System.ComponentModel.DataAnnotations;
 using Request = Contracts.Ai.PromptRequest;
 
-namespace Contracts.UnitTests.Ai.PromptRequest
+namespace Contracts.UnitTests.Ai.PromptRequestTests
 {
     public class ValidateTests
     {

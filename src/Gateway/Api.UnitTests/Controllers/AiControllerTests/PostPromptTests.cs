@@ -4,7 +4,7 @@ using Infrastructure.Ai.Abstractions;
 using Microsoft.AspNetCore.Mvc;
 using Sut = Api.Controllers.AiController;
 
-namespace Api.UnitTests.Controllers.AiController;
+namespace Api.UnitTests.Controllers.AiControllerTests;
 
 public class PostPromptTests
 {

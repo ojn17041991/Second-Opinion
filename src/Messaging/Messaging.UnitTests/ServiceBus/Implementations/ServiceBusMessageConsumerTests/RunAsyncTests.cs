@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Consumer = Messaging.ServiceBus.Implementations.ServiceBusMessageConsumer;
 
-namespace Messaging.UnitTests.ServiceBus.Implementations.ServiceBusMessageConsumer;
+namespace Messaging.UnitTests.ServiceBus.Implementations.ServiceBusMessageConsumerTests;
 
 public class RunAsyncTests
 {

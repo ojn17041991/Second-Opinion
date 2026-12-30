@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using ContentBuilder = Infrastructure.Implementations.PromptReportContentBuilder;
 using Sut = Infrastructure.Implementations.AiPromptResponseHandler;
 
-namespace Infrastructure.UnitTests.Implementations.AiPromptResponseHandler;
+namespace Infrastructure.UnitTests.Implementations.AiPromptResponseHandlerTests;
 
 public class HandleAsyncTests
 {

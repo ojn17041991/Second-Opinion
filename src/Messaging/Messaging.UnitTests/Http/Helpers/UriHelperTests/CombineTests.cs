@@ -1,6 +1,6 @@
 using Helper = Messaging.Http.Helpers.UriHelper;
 
-namespace Messaging.UnitTests.Http.Helpers.UriHelper;
+namespace Messaging.UnitTests.Http.Helpers.UriHelperTests;
 
 public class CombineTests
 {

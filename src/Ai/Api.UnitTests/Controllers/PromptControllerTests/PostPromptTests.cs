@@ -3,7 +3,7 @@ using Contracts.Ai.Enums;
 using Infrastructure.Abstractions;
 using Sut = Api.Controllers.PromptController;
 
-namespace Api.UnitTests.Controllers.PromptController;
+namespace Api.UnitTests.Controllers.PromptControllerTests;
 
 public class PostPromptTests
 {
