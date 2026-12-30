@@ -107,7 +107,7 @@ public class AddCommunicationEmailTests
         var provider = services.BuildServiceProvider();
 
         // Act
-        var exception = Record.Exception(() => provider.GetRequiredService<IEmailSender>());
+        var exception = Record.Exception(provider.GetRequiredService<IEmailSender>);
 
         // Assert
         _ = Assert.IsType<UriFormatException>(exception);

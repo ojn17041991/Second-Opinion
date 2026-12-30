@@ -10,21 +10,15 @@ namespace Communication.Email.Implementations;
 /// <summary>
 /// Sends email through the Azure Communication Services Email client.
 /// </summary>
-public sealed class AcsEmailSender : IEmailSender
+/// <remarks>
+/// Initializes a new instance of the <see cref="AcsEmailSender"/> class.
+/// </remarks>
+/// <param name="client">The Azure Communication Services Email client.</param>
+/// <param name="options">The email options containing the sender address.</param>
+public sealed class AcsEmailSender(EmailClient client, IOptions<EmailOptions> options) : IEmailSender
 {
-    private readonly EmailClient _client;
-    private readonly EmailOptions _options;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AcsEmailSender"/> class.
-    /// </summary>
-    /// <param name="client">The Azure Communication Services Email client.</param>
-    /// <param name="options">The email options containing the sender address.</param>
-    public AcsEmailSender(EmailClient client, IOptions<EmailOptions> options)
-    {
-        _client = client;
-        _options = options.Value;
-    }
+    private readonly EmailClient _client = client;
+    private readonly EmailOptions _options = options.Value;
 
     /// <inheritdoc />
     public async Task SendAsync(EmailRequest request, CancellationToken cancellationToken = default)

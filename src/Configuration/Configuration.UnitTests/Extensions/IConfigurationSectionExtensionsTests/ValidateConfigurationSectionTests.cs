@@ -18,8 +18,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             var section = configuration.GetSection("TestSection");
 
             // Act
-            var exception = Record.Exception(() =>
-                section.ValidateConfigurationSection()
+            var exception = Record.Exception(section.ValidateConfigurationSection
             );
 
             // Assert
@@ -36,8 +35,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             var section = configuration.GetSection("MissingSection");
 
             // Act
-            var exception = Record.Exception(() =>
-                section.ValidateConfigurationSection()
+            var exception = Record.Exception(section.ValidateConfigurationSection
             );
 
             // Assert
@@ -56,8 +54,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             var section = configuration.GetSection("MissingSection");
 
             // Act
-            var exception = Record.Exception(() =>
-                section.ValidateConfigurationSection()
+            var exception = Record.Exception(section.ValidateConfigurationSection
             );
 
             // Assert

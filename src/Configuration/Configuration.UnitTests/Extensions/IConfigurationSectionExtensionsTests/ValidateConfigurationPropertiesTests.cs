@@ -18,7 +18,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<AllPropertiesOptionsValid>();
+            Action action = section.ValidateConfigurationProperties<AllPropertiesOptionsValid>;
 
             // Act
             var exception = Record.Exception(action);
@@ -42,7 +42,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<StringPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<StringPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -68,7 +68,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<NonNullableIntPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<NonNullableIntPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -91,7 +91,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<NullableIntPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<NullableIntPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -114,7 +114,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<MultiplePropertiesOptions>();
+            Action action = section.ValidateConfigurationProperties<MultiplePropertiesOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -139,7 +139,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<StringPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<StringPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -202,7 +202,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<NonNullableIntPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<NonNullableIntPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -223,7 +223,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<NullableIntPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<NullableIntPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -241,7 +241,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<WriteOnlyPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<WriteOnlyPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -259,7 +259,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<ReferencePropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<ReferencePropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -305,7 +305,6 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
         public string? PublicProperty { get; set; }
         internal string? InternalProperty { get; set; }
         protected string? ProtectedProperty { get; set; }
-        private string? PrivateProperty { get; set; }
     }
 
     internal class WriteOnlyPropertyOptions

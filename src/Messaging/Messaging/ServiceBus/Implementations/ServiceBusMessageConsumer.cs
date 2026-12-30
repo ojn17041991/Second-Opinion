@@ -50,49 +50,45 @@ public class ServiceBusMessageConsumer(
             }
         }
 
-        await using (var processor = client.CreateProcessor(
+        await using var processor = client.CreateProcessor(
             topic,
             subscription,
-            new ServiceBusProcessorOptions { AutoCompleteMessages = true }))
+            new ServiceBusProcessorOptions { AutoCompleteMessages = true });
+        processor.ProcessMessageAsync += async args =>
         {
-            processor.ProcessMessageAsync += async args =>
-            {
-                await using (var scope = scopeFactory.CreateAsyncScope())
-                {
-                    var handler = scope.ServiceProvider.GetRequiredService<IMessageHandler>();
-                    await handler.HandleAsync(args.Message.Body, args.CancellationToken);
-                }
-            };
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var handler = scope.ServiceProvider.GetRequiredService<IMessageHandler>();
+            await handler.HandleAsync(args.Message.Body, args.CancellationToken);
+        };
 
-            processor.ProcessErrorAsync += args =>
-            {
-                logger.LogError(
-                    args.Exception,
-                    "Service Bus processing failed for {EntityPath} in {FullyQualifiedNamespace}. Topic: {Topic}, subscription: {Subscription}.",
-                    args.EntityPath,
-                    args.FullyQualifiedNamespace,
-                    topic,
-                    subscription);
-                return Task.CompletedTask;
-            };
+        processor.ProcessErrorAsync += args =>
+        {
+            logger.LogError(
+                args.Exception,
+                "Service Bus processing failed for {EntityPath} in {FullyQualifiedNamespace}. Topic: {Topic}, subscription: {Subscription}.",
+                args.EntityPath,
+                args.FullyQualifiedNamespace,
+                topic,
+                subscription);
+            return Task.CompletedTask;
+        };
 
-            await processor.StartProcessingAsync(cancellationToken);
+        await processor.StartProcessingAsync(cancellationToken);
 
-            try
-            {
-                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                logger.LogWarning(
-                    "Service Bus processing was cancelled for topic {Topic} and subscription {Subscription}.",
-                    topic,
-                    subscription);
-            }
-            finally
-            {
-                await processor.StopProcessingAsync();
-            }
+        try
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(
+                "Service Bus processing was cancelled for topic {Topic} and subscription {Subscription}.",
+                topic,
+                subscription);
+        }
+        finally
+        {
+            await processor.StopProcessingAsync();
         }
     }
 }
