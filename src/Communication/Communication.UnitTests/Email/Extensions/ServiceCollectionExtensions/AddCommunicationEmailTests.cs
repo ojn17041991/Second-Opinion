@@ -38,7 +38,7 @@ public class AddCommunicationEmailTests
         var configuration = CreateConfiguration(ValidEndpoint, ValidSenderAddress);
 
         // Act
-        services.AddCommunicationEmail(configuration, _mockCredential.Object);
+        _ = services.AddCommunicationEmail(configuration, _mockCredential.Object);
 
         // Assert
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<EmailOptions>>();
@@ -52,13 +52,13 @@ public class AddCommunicationEmailTests
         // Arrange
         var services = new ServiceCollection();
         var configuration = CreateConfiguration(ValidEndpoint, ValidSenderAddress);
-        services.AddCommunicationEmail(configuration, _mockCredential.Object);
+        _ = services.AddCommunicationEmail(configuration, _mockCredential.Object);
 
         // Act
         var sender = services.BuildServiceProvider().GetRequiredService<IEmailSender>();
 
         // Assert
-        Assert.IsType<AcsEmailSender>(sender);
+        _ = Assert.IsType<AcsEmailSender>(sender);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class AddCommunicationEmailTests
             services.AddCommunicationEmail(configuration, _mockCredential.Object));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Theory]
@@ -94,7 +94,7 @@ public class AddCommunicationEmailTests
             services.AddCommunicationEmail(configuration, _mockCredential.Object));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -103,14 +103,14 @@ public class AddCommunicationEmailTests
         // Arrange
         var services = new ServiceCollection();
         var configuration = CreateConfiguration("not-a-valid-endpoint", ValidSenderAddress);
-        services.AddCommunicationEmail(configuration, _mockCredential.Object);
+        _ = services.AddCommunicationEmail(configuration, _mockCredential.Object);
         var provider = services.BuildServiceProvider();
 
         // Act
         var exception = Record.Exception(() => provider.GetRequiredService<IEmailSender>());
 
         // Assert
-        Assert.IsType<UriFormatException>(exception);
+        _ = Assert.IsType<UriFormatException>(exception);
     }
 
     private static IConfiguration CreateConfiguration(string? endpoint, string? senderAddress)

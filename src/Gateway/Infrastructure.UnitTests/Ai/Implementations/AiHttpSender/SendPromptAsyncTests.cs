@@ -20,7 +20,7 @@ public class SendPromptAsyncTests
         var sender = BuildSender(fake);
 
         // Act
-        await sender.SendPromptAsync(BuildRequest());
+        _ = await sender.SendPromptAsync(BuildRequest());
 
         // Assert
         Assert.Equal(HttpMethod.Post, fake.Method);
@@ -34,7 +34,7 @@ public class SendPromptAsyncTests
         var sender = BuildSender(fake);
 
         // Act
-        await sender.SendPromptAsync(BuildRequest());
+        _ = await sender.SendPromptAsync(BuildRequest());
 
         // Assert
         Assert.Equal(new Uri(BaseUrl), fake.BaseAddress);
@@ -48,7 +48,7 @@ public class SendPromptAsyncTests
         var sender = BuildSender(fake);
 
         // Act
-        await sender.SendPromptAsync(BuildRequest());
+        _ = await sender.SendPromptAsync(BuildRequest());
 
         // Assert
         Assert.Equal(PromptEndpoint, fake.Route);
@@ -63,7 +63,7 @@ public class SendPromptAsyncTests
         var request = BuildRequest();
 
         // Act
-        await sender.SendPromptAsync(request);
+        _ = await sender.SendPromptAsync(request);
 
         // Assert
         Assert.Same(request, fake.Message);
@@ -78,7 +78,7 @@ public class SendPromptAsyncTests
         using var cts = new CancellationTokenSource();
 
         // Act
-        await sender.SendPromptAsync(BuildRequest(), cts.Token);
+        _ = await sender.SendPromptAsync(BuildRequest(), cts.Token);
 
         // Assert
         Assert.Equal(cts.Token, fake.CancellationToken);

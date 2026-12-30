@@ -29,7 +29,7 @@ public class AddAiGeminiAgentTests
         var services = new ServiceCollection();
 
         // Act
-        services.AddAiGeminiAgent(BuildConfiguration(BuildValidValues()));
+        _ = services.AddAiGeminiAgent(BuildConfiguration(BuildValidValues()));
 
         // Assert
         Assert.Contains(services, descriptor =>
@@ -45,7 +45,7 @@ public class AddAiGeminiAgentTests
         var services = new ServiceCollection();
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiGeminiAgent(BuildConfiguration([])));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiGeminiAgent(BuildConfiguration([])));
     }
 
     [Theory]
@@ -60,7 +60,7 @@ public class AddAiGeminiAgentTests
         values[blankKey] = "";
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiGeminiAgent(BuildConfiguration(values)));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiGeminiAgent(BuildConfiguration(values)));
     }
 
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values) =>

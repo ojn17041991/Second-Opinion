@@ -18,7 +18,7 @@ public class PostPromptTests
         var result = await controller.PostPrompt(BuildRequest());
 
         // Assert
-        Assert.IsType<OkObjectResult>(result);
+        _ = Assert.IsType<OkObjectResult>(result);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class PostPromptTests
         var request = BuildRequest();
 
         // Act
-        await controller.PostPrompt(request);
+        _ = await controller.PostPrompt(request);
 
         // Assert
         Assert.Same(request, fake.ReceivedRequest);
@@ -57,7 +57,7 @@ public class PostPromptTests
         var controller = new Sut(new FakeAiHttpSender(new InvalidOperationException("AI service unavailable")));
 
         // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() => controller.PostPrompt(BuildRequest()));
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(() => controller.PostPrompt(BuildRequest()));
     }
 
     private static PromptRequest BuildRequest() =>

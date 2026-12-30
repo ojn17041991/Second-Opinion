@@ -49,7 +49,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
 
             // Assert
             Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
+            _ = Assert.IsType<InvalidOperationException>(exception);
             Assert.Contains("StringProp", exception.Message);
         }
 
@@ -75,7 +75,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
 
             // Assert
             Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
+            _ = Assert.IsType<InvalidOperationException>(exception);
             Assert.Contains("IntProp", exception.Message);
         }
 
@@ -121,7 +121,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
 
             // Assert
             Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
+            _ = Assert.IsType<InvalidOperationException>(exception);
             Assert.Contains("StringProp1", exception.Message);
             Assert.Contains("StringProp2", exception.Message);
             Assert.Contains("IntProp", exception.Message);
@@ -165,7 +165,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
 
             // Assert
             Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
+            _ = Assert.IsType<InvalidOperationException>(exception);
         }
 
         [Fact]
@@ -266,7 +266,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
 
             // Assert
             Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
+            _ = Assert.IsType<InvalidOperationException>(exception);
             Assert.Contains("UriProp", exception.Message);
         }
     }

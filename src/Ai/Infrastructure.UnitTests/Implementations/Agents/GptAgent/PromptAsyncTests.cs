@@ -40,7 +40,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         var message = JsonDocument.Parse(handler.RequestBody!).RootElement.GetProperty("messages")[0];
@@ -56,7 +56,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() => agent.PromptAsync(Prompt));
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(() => agent.PromptAsync(Prompt));
     }
 
     private static Sut BuildAgent(FakeHttpMessageHandler handler)

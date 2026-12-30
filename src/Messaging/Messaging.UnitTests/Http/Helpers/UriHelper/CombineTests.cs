@@ -23,7 +23,7 @@ public class CombineTests
         var exception = Record.Exception(() => Helper.Combine(null!, "orders"));
 
         // Assert
-        Assert.IsType<ArgumentNullException>(exception);
+        _ = Assert.IsType<ArgumentNullException>(exception);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class CombineTests
         var exception = Record.Exception(() => Helper.Combine(BaseAddress, null!));
 
         // Assert
-        Assert.IsType<ArgumentNullException>(exception);
+        _ = Assert.IsType<ArgumentNullException>(exception);
     }
 
     [Theory]
@@ -45,7 +45,7 @@ public class CombineTests
         var exception = Record.Exception(() => Helper.Combine(BaseAddress, route));
 
         // Assert
-        Assert.IsType<ArgumentException>(exception);
+        _ = Assert.IsType<ArgumentException>(exception);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class CombineTests
         var exception = Record.Exception(() => Helper.Combine(relativeBaseAddress, "orders"));
 
         // Assert
-        Assert.IsType<ArgumentException>(exception);
+        _ = Assert.IsType<ArgumentException>(exception);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class CombineTests
         var exception = Record.Exception(() => Helper.Combine(baseAddressWithoutSlash, "orders"));
 
         // Assert
-        Assert.IsType<ArgumentException>(exception);
+        _ = Assert.IsType<ArgumentException>(exception);
     }
 
     [Fact]
@@ -81,6 +81,6 @@ public class CombineTests
         var exception = Record.Exception(() => Helper.Combine(BaseAddress, "/orders"));
 
         // Assert
-        Assert.IsType<ArgumentException>(exception);
+        _ = Assert.IsType<ArgumentException>(exception);
     }
 }

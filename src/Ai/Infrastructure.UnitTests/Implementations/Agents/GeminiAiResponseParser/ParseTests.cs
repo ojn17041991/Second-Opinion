@@ -13,7 +13,7 @@ public class ParseTests
         var parser = new Sut();
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => parser.Parse(null));
+        _ = Assert.Throws<InvalidOperationException>(() => parser.Parse(null));
     }
 
     [Theory]
@@ -32,7 +32,7 @@ public class ParseTests
         using var document = JsonDocument.Parse(json);
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => parser.Parse(document));
+        _ = Assert.Throws<InvalidOperationException>(() => parser.Parse(document));
     }
 
     [Fact]

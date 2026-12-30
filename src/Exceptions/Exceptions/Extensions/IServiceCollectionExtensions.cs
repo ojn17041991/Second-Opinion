@@ -16,8 +16,8 @@ public static class IServiceCollectionExtensions
     /// <returns>The same service collection so that calls can be chained.</returns>
     public static IServiceCollection AddExceptionHandling(this IServiceCollection services)
     {
-        services.AddExceptionHandler<BadRequestExceptionHandler>();
-        services.AddProblemDetails();
+        _ = services.AddExceptionHandler<BadRequestExceptionHandler>();
+        _ = services.AddProblemDetails();
 
         return services;
     }

@@ -19,7 +19,7 @@ public class AddAiServiceBusOptionsTests
         });
 
         // Act
-        services.AddAiServiceBusOptions(configuration);
+        _ = services.AddAiServiceBusOptions(configuration);
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiServiceBusOptions>>().Value;
 
         // Assert
@@ -34,7 +34,7 @@ public class AddAiServiceBusOptionsTests
         var configuration = BuildConfiguration(new Dictionary<string, string?>());
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiServiceBusOptions(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiServiceBusOptions(configuration));
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public class AddAiServiceBusOptionsTests
         });
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiServiceBusOptions(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiServiceBusOptions(configuration));
     }
 
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values) =>

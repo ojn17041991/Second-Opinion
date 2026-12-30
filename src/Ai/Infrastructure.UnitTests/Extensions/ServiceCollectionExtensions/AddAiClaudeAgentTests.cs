@@ -29,7 +29,7 @@ public class AddAiClaudeAgentTests
         var services = new ServiceCollection();
 
         // Act
-        services.AddAiClaudeAgent(BuildConfiguration(BuildValidValues()));
+        _ = services.AddAiClaudeAgent(BuildConfiguration(BuildValidValues()));
 
         // Assert
         Assert.Contains(services, descriptor =>
@@ -45,7 +45,7 @@ public class AddAiClaudeAgentTests
         var services = new ServiceCollection();
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiClaudeAgent(BuildConfiguration([])));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiClaudeAgent(BuildConfiguration([])));
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class AddAiClaudeAgentTests
         values[blankKey] = "";
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiClaudeAgent(BuildConfiguration(values)));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiClaudeAgent(BuildConfiguration(values)));
     }
 
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values) =>

@@ -37,7 +37,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal(HttpMethod.Post, handler.Request!.Method);
@@ -51,7 +51,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal(new Uri(FakeHttpClientFactory.BaseUrl + "v1/messages"), handler.Request!.RequestUri);
@@ -65,7 +65,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal("claude-key", handler.Request!.Headers.GetValues("x-api-key").Single());
@@ -79,7 +79,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal("2023-06-01", handler.Request!.Headers.GetValues("anthropic-version").Single());
@@ -93,7 +93,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         var message = ParseBody(handler).GetProperty("messages")[0];
@@ -108,7 +108,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal("claude-test", ParseBody(handler).GetProperty("model").GetString());
@@ -122,7 +122,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal(1024, ParseBody(handler).GetProperty("max_tokens").GetInt32());
@@ -136,7 +136,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler);
 
         // Act & Assert
-        await Assert.ThrowsAsync<HttpRequestException>(() => agent.PromptAsync(Prompt));
+        _ = await Assert.ThrowsAsync<HttpRequestException>(() => agent.PromptAsync(Prompt));
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class PromptAsyncTests
         var agent = new Sut(factory, BuildClaudeOptions(), MsOptions.Create(new AiAgentOptions { TimeoutSeconds = 30 }), new ClaudeParser());
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal("ClaudeAgent", factory.RequestedName);

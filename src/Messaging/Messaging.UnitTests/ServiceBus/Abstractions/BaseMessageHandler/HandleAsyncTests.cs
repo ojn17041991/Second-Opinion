@@ -45,7 +45,7 @@ public class HandleAsyncTests
             ((IMessageHandler)handler).HandleAsync(BinaryData.FromString("null"), CancellationToken.None));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class HandleAsyncTests
         var handler = new TestHandler();
 
         // Act
-        await Record.ExceptionAsync(() =>
+        _ = await Record.ExceptionAsync(() =>
             ((IMessageHandler)handler).HandleAsync(BinaryData.FromString("null"), CancellationToken.None));
 
         // Assert
@@ -73,7 +73,7 @@ public class HandleAsyncTests
             ((IMessageHandler)handler).HandleAsync(BinaryData.FromString("not-json"), CancellationToken.None));
 
         // Assert
-        Assert.IsType<JsonException>(exception);
+        _ = Assert.IsType<JsonException>(exception);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class HandleAsyncTests
         var handler = new TestHandler();
 
         // Act
-        await Record.ExceptionAsync(() =>
+        _ = await Record.ExceptionAsync(() =>
             ((IMessageHandler)handler).HandleAsync(BinaryData.FromString("not-json"), CancellationToken.None));
 
         // Assert

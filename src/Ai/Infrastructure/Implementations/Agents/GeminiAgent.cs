@@ -31,8 +31,8 @@ public class GeminiAgent(
 
         using var client = httpClientFactory.CreateClient(nameof(GeminiAgent));
         using var response = await client.SendAsync(request, timeout.Token);
-        
-        response.EnsureSuccessStatusCode();
+
+        _ = response.EnsureSuccessStatusCode();
 
         using var result = await response.Content.ReadFromJsonAsync<JsonDocument>(timeout.Token);
         return responseParser.Parse(result);

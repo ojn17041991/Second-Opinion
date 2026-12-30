@@ -37,7 +37,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal(HttpMethod.Post, handler.Request!.Method);
@@ -51,7 +51,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal(new Uri(FakeHttpClientFactory.BaseUrl + "v1beta/models/gemini-test:generateContent"), handler.Request!.RequestUri);
@@ -65,7 +65,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler, "models/gemini-test");
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal(new Uri(FakeHttpClientFactory.BaseUrl + "v1beta/models/models%2Fgemini-test:generateContent"), handler.Request!.RequestUri);
@@ -79,7 +79,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         Assert.Equal("gemini-key", handler.Request!.Headers.GetValues("x-goog-api-key").Single());
@@ -93,7 +93,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act
-        await agent.PromptAsync(Prompt);
+        _ = await agent.PromptAsync(Prompt);
 
         // Assert
         var text = ParseBody(handler).GetProperty("contents")[0].GetProperty("parts")[0].GetProperty("text").GetString();
@@ -108,7 +108,7 @@ public class PromptAsyncTests
         var agent = BuildAgent(handler, "gemini-test");
 
         // Act & Assert
-        await Assert.ThrowsAsync<HttpRequestException>(() => agent.PromptAsync(Prompt));
+        _ = await Assert.ThrowsAsync<HttpRequestException>(() => agent.PromptAsync(Prompt));
     }
 
     private static Sut BuildAgent(FakeHttpMessageHandler handler, string model) =>

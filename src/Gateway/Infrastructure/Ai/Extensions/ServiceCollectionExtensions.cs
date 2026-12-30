@@ -24,7 +24,7 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<AiHttpOptions>();
 
-        services
+        _ = services
             .AddOptions<AiHttpOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();

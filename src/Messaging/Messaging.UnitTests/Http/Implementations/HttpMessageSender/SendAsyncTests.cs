@@ -54,7 +54,7 @@ public class SendAsyncTests
             sender.SendAsync(HttpMethod.Post, new Uri("https://host/api"), "orders", new { Id = 1 }));
 
         // Assert
-        Assert.IsType<ArgumentException>(exception);
+        _ = Assert.IsType<ArgumentException>(exception);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class SendAsyncTests
             sender.SendAsync(HttpMethod.Post, BaseAddress, "/orders", new { Id = 1 }));
 
         // Assert
-        Assert.IsType<ArgumentException>(exception);
+        _ = Assert.IsType<ArgumentException>(exception);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class SendAsyncTests
             sender.SendAsync<object, Reply>(HttpMethod.Get, BaseAddress, "orders", new { Id = 1 }));
 
         // Assert
-        Assert.IsType<HttpRequestException>(exception);
+        _ = Assert.IsType<HttpRequestException>(exception);
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public class SendAsyncTests
             sender.SendAsync<Reply>(HttpMethod.Get, BaseAddress, "orders"));
 
         // Assert
-        Assert.IsType<HttpRequestException>(exception);
+        _ = Assert.IsType<HttpRequestException>(exception);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public class SendAsyncTests
     private static Sender CreateSender(StubHandler handler)
     {
         var factory = new Mock<IHttpClientFactory>();
-        factory.Setup(f => f.CreateClient(It.IsAny<string>())).Returns(() => new HttpClient(handler));
+        _ = factory.Setup(f => f.CreateClient(It.IsAny<string>())).Returns(() => new HttpClient(handler));
         return new Sender(factory.Object);
     }
 

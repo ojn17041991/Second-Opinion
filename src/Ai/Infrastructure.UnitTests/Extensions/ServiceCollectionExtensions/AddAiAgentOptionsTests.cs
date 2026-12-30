@@ -30,7 +30,7 @@ public class AddAiAgentOptionsTests
         var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Ai:Agents:TimeoutSeconds"] = "30" });
 
         // Act
-        services.AddAiAgentOptions(configuration);
+        _ = services.AddAiAgentOptions(configuration);
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiAgentOptions>>().Value;
 
         // Assert
@@ -45,7 +45,7 @@ public class AddAiAgentOptionsTests
         var configuration = BuildConfiguration(new Dictionary<string, string?>());
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiAgentOptions(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiAgentOptions(configuration));
     }
 
     [Fact]
@@ -54,11 +54,11 @@ public class AddAiAgentOptionsTests
         // Arrange
         var services = new ServiceCollection();
         var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Ai:Agents:TimeoutSeconds"] = "0" });
-        services.AddAiAgentOptions(configuration);
+        _ = services.AddAiAgentOptions(configuration);
         var provider = services.BuildServiceProvider();
 
         // Act & Assert
-        Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<AiAgentOptions>>().Value);
+        _ = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<AiAgentOptions>>().Value);
     }
 
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values) =>

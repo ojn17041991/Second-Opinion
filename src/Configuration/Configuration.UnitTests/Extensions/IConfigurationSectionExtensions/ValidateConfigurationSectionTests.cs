@@ -42,7 +42,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensions
 
             // Assert
             Assert.NotNull(exception);
-            Assert.IsType<InvalidOperationException>(exception);
+            _ = Assert.IsType<InvalidOperationException>(exception);
         }
 
         [Fact]

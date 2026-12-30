@@ -31,18 +31,18 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<EmailOptions>();
 
-        services
+        _ = services
             .AddOptions<EmailOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();
 
-        services.AddSingleton(sp =>
+        _ = services.AddSingleton(sp =>
         {
             var options = sp.GetRequiredService<IOptions<EmailOptions>>();
             return new EmailClient(new Uri(options.Value.Endpoint), credential);
         });
 
-        services.AddSingleton<IEmailSender, AcsEmailSender>();
+        _ = services.AddSingleton<IEmailSender, AcsEmailSender>();
 
         return services;
     }

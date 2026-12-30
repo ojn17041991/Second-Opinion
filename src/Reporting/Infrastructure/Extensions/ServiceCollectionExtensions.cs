@@ -24,7 +24,7 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<ServiceBusOptions>();
 
-        services
+        _ = services
             .AddOptions<ServiceBusOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();

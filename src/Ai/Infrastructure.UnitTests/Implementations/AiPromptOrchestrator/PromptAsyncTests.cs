@@ -110,7 +110,7 @@ public class PromptAsyncTests
         var orchestrator = BuildOrchestrator(new FakeAiAgentFactory(agent));
 
         // Act
-        await orchestrator.PromptAsync(BuildRequest());
+        _ = await orchestrator.PromptAsync(BuildRequest());
 
         // Assert
         Assert.Equal(Prompt, agent.LastPrompt);
@@ -125,7 +125,7 @@ public class PromptAsyncTests
         var request = BuildRequest();
 
         // Act
-        await orchestrator.PromptAsync(request);
+        _ = await orchestrator.PromptAsync(request);
 
         // Assert
         Assert.Same(request, factory.Request);
@@ -157,7 +157,7 @@ public class PromptAsyncTests
             publisher);
 
         // Act
-        await orchestrator.PromptAsync(BuildRequest());
+        _ = await orchestrator.PromptAsync(BuildRequest());
 
         // Assert
         Assert.Equal(Prompt, publisher.PublishedReport!.Prompt);
@@ -179,7 +179,7 @@ public class PromptAsyncTests
         };
 
         // Act
-        await orchestrator.PromptAsync(request);
+        _ = await orchestrator.PromptAsync(request);
 
         // Assert
         Assert.Equal("user@example.com", publisher.PublishedReport!.Email);
@@ -197,7 +197,7 @@ public class PromptAsyncTests
             publisher);
 
         // Act
-        await orchestrator.PromptAsync(BuildRequest());
+        _ = await orchestrator.PromptAsync(BuildRequest());
 
         // Assert
         Assert.Equal(2, publisher.PublishedReport!.Response.Responses.Count);

@@ -29,7 +29,7 @@ public class AddExceptionHandlingTests
     {
         // Arrange
         var services = new ServiceCollection();
-        services.AddExceptionHandling();
+        _ = services.AddExceptionHandling();
         using var provider = services.BuildServiceProvider();
 
         // Act
@@ -46,7 +46,7 @@ public class AddExceptionHandlingTests
         var services = new ServiceCollection();
 
         // Act
-        services.AddExceptionHandling();
+        _ = services.AddExceptionHandling();
 
         // Assert
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IProblemDetailsService));
@@ -57,14 +57,14 @@ public class AddExceptionHandlingTests
     {
         // Arrange
         var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddMetrics();
-        services.AddSingleton(new DiagnosticListener("Test"));
-        services.AddExceptionHandling();
+        _ = services.AddLogging();
+        _ = services.AddMetrics();
+        _ = services.AddSingleton(new DiagnosticListener("Test"));
+        _ = services.AddExceptionHandling();
 
         using var provider = services.BuildServiceProvider();
         var app = new ApplicationBuilder(provider);
-        app.UseExceptionHandler();
+        _ = app.UseExceptionHandler();
         app.Run(_ => throw new BadRequestException("A required value was missing."));
 
         using var responseBody = new MemoryStream();

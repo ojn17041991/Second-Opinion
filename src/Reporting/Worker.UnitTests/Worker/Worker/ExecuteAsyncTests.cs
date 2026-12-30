@@ -79,7 +79,7 @@ public class ExecuteAsyncTests
             Topic = topic;
             Subscription = subscription;
             CancellationToken = cancellationToken;
-            _invoked.TrySetResult();
+            _ = _invoked.TrySetResult();
             return Task.CompletedTask;
         }
     }

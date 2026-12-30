@@ -36,7 +36,7 @@ public class AddSecretsKeyVaultTests
         var configuration = CreateConfigurationWithUrl(ValidUrl);
 
         // Act
-        services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
+        _ = services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
 
         // Assert
         configuration.Verify(c => c.Add(It.IsAny<AzureKeyVaultConfigurationSource>()), Times.Once);
@@ -50,7 +50,7 @@ public class AddSecretsKeyVaultTests
         var configuration = CreateConfigurationWithUrl(ValidUrl);
 
         // Act
-        services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
+        _ = services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object);
 
         // Assert
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<KeyVaultOptions>>();
@@ -69,7 +69,7 @@ public class AddSecretsKeyVaultTests
             services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public class AddSecretsKeyVaultTests
             services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class AddSecretsKeyVaultTests
             services.AddSecretsKeyVault(configuration.Object, _mockCredential.Object));
 
         // Assert
-        Assert.IsType<UriFormatException>(exception);
+        _ = Assert.IsType<UriFormatException>(exception);
     }
 
     private static Mock<IConfigurationManager> CreateConfigurationWithUrl(string? url)
@@ -119,9 +119,9 @@ public class AddSecretsKeyVaultTests
             .AddInMemoryCollection(values)
             .Build();
         var configuration = new Mock<IConfigurationManager>();
-        configuration.Setup(c => c.GetSection(KeyVaultOptions.SectionName))
+        _ = configuration.Setup(c => c.GetSection(KeyVaultOptions.SectionName))
             .Returns(root.GetSection(KeyVaultOptions.SectionName));
-        configuration.Setup(c => c.Add(It.IsAny<IConfigurationSource>()))
+        _ = configuration.Setup(c => c.Add(It.IsAny<IConfigurationSource>()))
             .Returns(configuration.Object);
         return configuration;
     }

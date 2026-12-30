@@ -12,15 +12,15 @@ public class PromptReportContentBuilder : IPromptReportContentBuilder
     public PromptReportContent Build(PromptReport report)
     {
         var builder = new StringBuilder();
-        builder.AppendLine("Prompt:");
-        builder.AppendLine(report.Prompt);
-        builder.AppendLine();
+        _ = builder.AppendLine("Prompt:");
+        _ = builder.AppendLine(report.Prompt);
+        _ = builder.AppendLine();
 
         foreach (var response in report.Response.Responses)
         {
-            builder.AppendLine($"{response.Model}:");
-            builder.AppendLine(response.Response);
-            builder.AppendLine();
+            _ = builder.AppendLine($"{response.Model}:");
+            _ = builder.AppendLine(response.Response);
+            _ = builder.AppendLine();
         }
 
         return new PromptReportContent(Subject, builder.ToString());

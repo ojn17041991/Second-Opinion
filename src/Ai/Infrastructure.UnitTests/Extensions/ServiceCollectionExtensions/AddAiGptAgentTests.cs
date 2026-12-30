@@ -30,7 +30,7 @@ public class AddAiGptAgentTests
         var services = new ServiceCollection();
 
         // Act
-        services.AddAiGptAgent(BuildConfiguration(BuildValidValues()));
+        _ = services.AddAiGptAgent(BuildConfiguration(BuildValidValues()));
 
         // Assert
         Assert.Contains(services, descriptor =>
@@ -46,7 +46,7 @@ public class AddAiGptAgentTests
         var services = new ServiceCollection();
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiGptAgent(BuildConfiguration([])));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiGptAgent(BuildConfiguration([])));
     }
 
     [Theory]
@@ -60,7 +60,7 @@ public class AddAiGptAgentTests
         values[blankKey] = "";
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddAiGptAgent(BuildConfiguration(values)));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddAiGptAgent(BuildConfiguration(values)));
     }
 
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values) =>

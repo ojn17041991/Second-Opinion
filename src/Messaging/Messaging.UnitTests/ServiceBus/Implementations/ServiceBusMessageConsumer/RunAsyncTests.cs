@@ -150,7 +150,7 @@ public class RunAsyncTests
         var exception = await Record.ExceptionAsync(() => fixture.DeliverAsync("message"));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -197,19 +197,19 @@ public class RunAsyncTests
         public ConsumerFixture(bool failingHandler = false)
         {
             var services = new ServiceCollection();
-            services.AddScoped(_ => new ScopeMarker(DisposedScopes));
+            _ = services.AddScoped(_ => new ScopeMarker(DisposedScopes));
             if (failingHandler)
             {
-                services.AddScoped<IMessageHandler, FailingHandler>();
+                _ = services.AddScoped<IMessageHandler, FailingHandler>();
             }
             else
             {
-                services.AddScoped<IMessageHandler>(sp =>
+                _ = services.AddScoped<IMessageHandler>(sp =>
                     new RecordingHandler(sp.GetRequiredService<ScopeMarker>(), Handled));
             }
 
             _provider = services.BuildServiceProvider();
-            Client.Setup(c => c.CreateProcessor("topic", "subscription", It.IsAny<ServiceBusProcessorOptions>()))
+            _ = Client.Setup(c => c.CreateProcessor("topic", "subscription", It.IsAny<ServiceBusProcessorOptions>()))
                 .Returns(Processor);
             _consumer = CreateConsumer(Client.Object, _provider);
         }

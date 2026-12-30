@@ -27,11 +27,11 @@ public class AddMessagingHttpTests
         var services = new ServiceCollection();
 
         // Act
-        services.AddMessagingHttp();
+        _ = services.AddMessagingHttp();
 
         // Assert
         var provider = services.BuildServiceProvider();
-        Assert.IsType<Sender>(provider.GetRequiredService<IHttpMessageSender>());
+        _ = Assert.IsType<Sender>(provider.GetRequiredService<IHttpMessageSender>());
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class AddMessagingHttpTests
     {
         // Arrange
         var services = new ServiceCollection();
-        services.AddMessagingHttp();
+        _ = services.AddMessagingHttp();
         var provider = services.BuildServiceProvider();
 
         // Act

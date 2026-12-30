@@ -39,7 +39,7 @@ public class AddMessagingServiceBusTests
         var configuration = CreateConfigurationWithNamespace(ValidNamespace);
 
         // Act
-        services.AddMessagingServiceBus(configuration, _mockCredential.Object);
+        _ = services.AddMessagingServiceBus(configuration, _mockCredential.Object);
 
         // Assert
         var client = services.BuildServiceProvider().GetRequiredService<ServiceBusClient>();
@@ -54,11 +54,11 @@ public class AddMessagingServiceBusTests
         var configuration = CreateConfigurationWithNamespace(ValidNamespace);
 
         // Act
-        services.AddMessagingServiceBus(configuration, _mockCredential.Object);
+        _ = services.AddMessagingServiceBus(configuration, _mockCredential.Object);
 
         // Assert
         var publisher = services.BuildServiceProvider().GetRequiredService<IMessagePublisher>();
-        Assert.IsType<Publisher>(publisher);
+        _ = Assert.IsType<Publisher>(publisher);
     }
 
     [Fact]
@@ -69,11 +69,11 @@ public class AddMessagingServiceBusTests
         var configuration = CreateConfigurationWithNamespace(ValidNamespace);
 
         // Act
-        services.AddMessagingServiceBus(configuration, _mockCredential.Object);
+        _ = services.AddMessagingServiceBus(configuration, _mockCredential.Object);
 
         // Assert
         var consumer = services.BuildServiceProvider().GetRequiredService<IMessageConsumer>();
-        Assert.IsType<Consumer>(consumer);
+        _ = Assert.IsType<Consumer>(consumer);
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public class AddMessagingServiceBusTests
         var configuration = CreateConfigurationWithNamespace(ValidNamespace);
 
         // Act
-        services.AddMessagingServiceBus(configuration, _mockCredential.Object);
+        _ = services.AddMessagingServiceBus(configuration, _mockCredential.Object);
 
         // Assert
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<ServiceBusOptions>>();
@@ -103,7 +103,7 @@ public class AddMessagingServiceBusTests
             services.AddMessagingServiceBus(configuration, _mockCredential.Object));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Theory]
@@ -121,13 +121,13 @@ public class AddMessagingServiceBusTests
             services.AddMessagingServiceBus(configuration, _mockCredential.Object));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     private static IServiceCollection CreateServices()
     {
         var services = new ServiceCollection();
-        services.AddLogging();
+        _ = services.AddLogging();
         return services;
     }
 

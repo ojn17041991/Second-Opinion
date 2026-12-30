@@ -40,6 +40,6 @@ public sealed class AcsEmailSender : IEmailSender
         var content = new EmailContent(request.Subject) { PlainText = request.PlainTextBody };
         var message = new EmailMessage(_options.SenderAddress, recipients, content);
 
-        await _client.SendAsync(WaitUntil.Completed, message, cancellationToken);
+        _ = await _client.SendAsync(WaitUntil.Completed, message, cancellationToken);
     }
 }

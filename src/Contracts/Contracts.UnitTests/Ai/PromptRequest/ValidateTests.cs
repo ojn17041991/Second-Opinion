@@ -108,7 +108,7 @@ namespace Contracts.UnitTests.Ai.PromptRequest
         private static List<ValidationResult> Validate(Request request)
         {
             var results = new List<ValidationResult>();
-            Validator.TryValidateObject(request, new ValidationContext(request), results, validateAllProperties: true);
+            _ = Validator.TryValidateObject(request, new ValidationContext(request), results, validateAllProperties: true);
             return results;
         }
     }

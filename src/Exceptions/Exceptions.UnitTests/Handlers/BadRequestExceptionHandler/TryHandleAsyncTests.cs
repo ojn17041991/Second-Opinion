@@ -32,7 +32,7 @@ public class TryHandleAsyncTests
         var handler = new Handler();
 
         // Act
-        await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
+        _ = await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
 
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
@@ -47,7 +47,7 @@ public class TryHandleAsyncTests
         var handler = new Handler();
 
         // Act
-        await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
+        _ = await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
 
         // Assert
         Assert.StartsWith("application/problem+json", context.Response.ContentType);
@@ -62,7 +62,7 @@ public class TryHandleAsyncTests
         var handler = new Handler();
 
         // Act
-        await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
+        _ = await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
 
         // Assert
         using var problem = await ReadProblemDetailsAsync(body);
@@ -79,7 +79,7 @@ public class TryHandleAsyncTests
         var handler = new Handler();
 
         // Act
-        await handler.TryHandleAsync(context, new BadRequestException(message), CancellationToken.None);
+        _ = await handler.TryHandleAsync(context, new BadRequestException(message), CancellationToken.None);
 
         // Assert
         using var problem = await ReadProblemDetailsAsync(body);
@@ -113,7 +113,7 @@ public class TryHandleAsyncTests
         var handler = new Handler();
 
         // Act
-        await handler.TryHandleAsync(
+        _ = await handler.TryHandleAsync(
             context,
             new InvalidOperationException("Unexpected error"),
             CancellationToken.None);
@@ -126,8 +126,8 @@ public class TryHandleAsyncTests
     private static DefaultHttpContext CreateHttpContext(MemoryStream body)
     {
         var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddProblemDetails();
+        _ = services.AddLogging();
+        _ = services.AddProblemDetails();
 
         var context = new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
         context.Response.Body = body;

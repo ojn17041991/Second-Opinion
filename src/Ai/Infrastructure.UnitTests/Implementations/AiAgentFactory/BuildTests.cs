@@ -46,7 +46,7 @@ public class BuildTests
         var factory = BuildFactory(new FakeAiAgent(AiModel.Claude));
 
         // Act & Assert
-        Assert.Throws<BadRequestException>(() => factory.Build(BuildRequest(unsupportedModel)));
+        _ = Assert.Throws<BadRequestException>(() => factory.Build(BuildRequest(unsupportedModel)));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class BuildTests
         var services = new ServiceCollection();
         foreach (var agent in agents)
         {
-            services.AddKeyedSingleton<IAiAgent>(agent.Model, agent);
+            _ = services.AddKeyedSingleton<IAiAgent>(agent.Model, agent);
         }
 
         return new Sut(services.BuildServiceProvider());

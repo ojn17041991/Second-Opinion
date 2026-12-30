@@ -30,7 +30,7 @@ public class AddGatewayAiHttpTests
         var configuration = BuildValidConfiguration(baseUrl: "https://ai.example.com/");
 
         // Act
-        services.AddGatewayAiHttp(configuration);
+        _ = services.AddGatewayAiHttp(configuration);
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiHttpOptions>>().Value;
 
         // Assert
@@ -45,7 +45,7 @@ public class AddGatewayAiHttpTests
         var configuration = BuildValidConfiguration(promptEndpoint: "v1/prompt");
 
         // Act
-        services.AddGatewayAiHttp(configuration);
+        _ = services.AddGatewayAiHttp(configuration);
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiHttpOptions>>().Value;
 
         // Assert
@@ -68,7 +68,7 @@ public class AddGatewayAiHttpTests
             })
             .Build();
 
-        services.AddGatewayAiHttp(configuration);
+        _ = services.AddGatewayAiHttp(configuration);
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiHttpOptions>>().Value;
 
         Assert.Equal("https://internal.example.com/", options.BaseUrl);
@@ -83,7 +83,7 @@ public class AddGatewayAiHttpTests
         var configuration = BuildConfiguration(new Dictionary<string, string?>());
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
     }
 
     [Theory]
@@ -97,7 +97,7 @@ public class AddGatewayAiHttpTests
         var configuration = BuildValidConfiguration(baseUrl: baseUrl);
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
     }
 
     [Theory]
@@ -111,7 +111,7 @@ public class AddGatewayAiHttpTests
         var configuration = BuildValidConfiguration(promptEndpoint: promptEndpoint);
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
     }
 
     private static IConfiguration BuildValidConfiguration(string? baseUrl = "https://ai.example.com/", string? promptEndpoint = "prompt") =>

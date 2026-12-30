@@ -17,7 +17,7 @@ public class PostPromptTests
         var result = await controller.PostPrompt(BuildRequest());
 
         // Assert
-        Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(result);
+        _ = Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(result);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public class PostPromptTests
         var request = BuildRequest();
 
         // Act
-        await controller.PostPrompt(request);
+        _ = await controller.PostPrompt(request);
 
         // Assert
         Assert.Same(request, orchestrator.Request);

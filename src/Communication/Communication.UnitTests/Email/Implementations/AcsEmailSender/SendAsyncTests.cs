@@ -25,7 +25,7 @@ public class SendAsyncTests
         await sender.SendAsync(request);
 
         // Assert
-        Assert.Single(sentMessages);
+        _ = Assert.Single(sentMessages);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class SendAsyncTests
         var request = new EmailRequest(Array.Empty<string>(), "Subject", "Body");
 
         // Act & Assert
-        await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(request));
+        _ = await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(request));
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class SendAsyncTests
         var request = new EmailRequest(Array.Empty<string>(), "Subject", "Body");
 
         // Act
-        await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(request));
+        _ = await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(request));
 
         // Assert
         clientMock.Verify(c => c.SendAsync(It.IsAny<WaitUntil>(), It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -112,13 +112,13 @@ public class SendAsyncTests
         var sender = CreateSender(clientMock.Object);
 
         // Act & Assert
-        await Assert.ThrowsAsync<ArgumentNullException>(() => sender.SendAsync(null!));
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(() => sender.SendAsync(null!));
     }
 
     private static Mock<EmailClient> CreateClientMock(List<EmailMessage> sentMessages)
     {
         var clientMock = new Mock<EmailClient>();
-        clientMock
+        _ = clientMock
             .Setup(c => c.SendAsync(WaitUntil.Completed, It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
             .Callback<WaitUntil, EmailMessage, CancellationToken>((_, message, _) => sentMessages.Add(message))
             .ReturnsAsync((EmailSendOperation)null!);

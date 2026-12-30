@@ -12,7 +12,7 @@ public class PublishAsyncTests
 
     public PublishAsyncTests()
     {
-        _mockClient
+        _ = _mockClient
             .Setup(c => c.CreateSender(It.IsAny<string>()))
             .Returns(_mockSender.Object);
     }
@@ -127,7 +127,7 @@ public class PublishAsyncTests
         };
         ServiceBusMessage? capturedMessage = null;
 
-        _mockSender.Setup(s =>
+        _ = _mockSender.Setup(s =>
             s.SendMessageAsync(It.IsAny<ServiceBusMessage>(), It.IsAny<CancellationToken>())
         )
         .Callback<ServiceBusMessage, CancellationToken>((msg, _) => capturedMessage = msg)
@@ -183,7 +183,7 @@ public class PublishAsyncTests
         var topic = "test-topic";
         var message = new { Id = 1 };
 
-        _mockSender.Setup(s =>
+        _ = _mockSender.Setup(s =>
             s.SendMessageAsync(
                 It.IsAny<ServiceBusMessage>(),
                 It.IsAny<CancellationToken>()
@@ -196,7 +196,7 @@ public class PublishAsyncTests
             publisher.PublishAsync(topic, message));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public class PublishAsyncTests
     {
         // Arrange
         var mockFailingClient = new Mock<ServiceBusClient>();
-        mockFailingClient.Setup(c =>
+        _ = mockFailingClient.Setup(c =>
             c.CreateSender(It.IsAny<string>())
         )
         .Throws<InvalidOperationException>();
@@ -218,7 +218,7 @@ public class PublishAsyncTests
             publisher.PublishAsync(topic, message));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(exception);
+        _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public class PublishAsyncTests
             publisher.PublishAsync(topic, message!));
 
         // Assert
-        Assert.IsType<ArgumentNullException>(exception);
+        _ = Assert.IsType<ArgumentNullException>(exception);
     }
 
     [Theory]
@@ -252,6 +252,6 @@ public class PublishAsyncTests
             publisher.PublishAsync(topic!, message));
 
         // Assert
-        Assert.IsType<ArgumentException>(exception);
+        _ = Assert.IsType<ArgumentException>(exception);
     }
 }

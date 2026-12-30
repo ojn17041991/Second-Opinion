@@ -22,7 +22,7 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<AiAgentOptions>();
 
-        services
+        _ = services
             .AddOptions<AiAgentOptions>()
             .Configure(section.Bind)
             .ValidateDataAnnotations()
@@ -39,7 +39,7 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<AiServiceBusOptions>();
 
-        services
+        _ = services
             .AddOptions<AiServiceBusOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();
@@ -55,17 +55,17 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<GptOptions>();
 
-        services
+        _ = services
             .AddOptions<GptOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();
 
-        services.AddSingleton(serviceProvider =>
+        _ = services.AddSingleton(serviceProvider =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<GptOptions>>().Value;
             return new ChatClient(options.Model, options.ApiKey);
         });
-        services.AddKeyedScoped<IAiAgent, GptAgent>(AiModel.Gpt);
+        _ = services.AddKeyedScoped<IAiAgent, GptAgent>(AiModel.Gpt);
 
         return services;
     }
@@ -78,18 +78,18 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<GeminiOptions>();
 
-        services
+        _ = services
             .AddOptions<GeminiOptions>()
             .Configure(section.Bind)
             .ValidateOnStart();
 
-        services.AddHttpClient(nameof(GeminiAgent), (serviceProvider, client) =>
+        _ = services.AddHttpClient(nameof(GeminiAgent), (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<GeminiOptions>>().Value;
             client.BaseAddress = new Uri(options.BaseUrl);
         });
-        services.AddKeyedScoped<IAiAgent, GeminiAgent>(AiModel.Gemini);
-        services.AddScoped<IAiResponseParser<JsonDocument>, GeminiAiResponseParser>();
+        _ = services.AddKeyedScoped<IAiAgent, GeminiAgent>(AiModel.Gemini);
+        _ = services.AddScoped<IAiResponseParser<JsonDocument>, GeminiAiResponseParser>();
 
         return services;
     }
@@ -102,19 +102,19 @@ public static class ServiceCollectionExtensions
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<ClaudeOptions>();
 
-        services
+        _ = services
             .AddOptions<ClaudeOptions>()
             .Configure(section.Bind)
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddHttpClient(nameof(ClaudeAgent), (serviceProvider, client) =>
+        _ = services.AddHttpClient(nameof(ClaudeAgent), (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<ClaudeOptions>>().Value;
             client.BaseAddress = new Uri(options.BaseUrl);
         });
-        services.AddKeyedScoped<IAiAgent, ClaudeAgent>(AiModel.Claude);
-        services.AddScoped<IAiResponseParser<ClaudeMessageResponse>, ClaudeAiResponseParser>();
+        _ = services.AddKeyedScoped<IAiAgent, ClaudeAgent>(AiModel.Claude);
+        _ = services.AddScoped<IAiResponseParser<ClaudeMessageResponse>, ClaudeAiResponseParser>();
 
         return services;
     }

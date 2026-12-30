@@ -13,7 +13,7 @@ public class ParseTests
         var parser = new Sut();
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => parser.Parse(null));
+        _ = Assert.Throws<InvalidOperationException>(() => parser.Parse(null));
     }
 
     [Fact]
@@ -24,7 +24,7 @@ public class ParseTests
         var response = new ClaudeMessageResponse { Content = null };
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => parser.Parse(response));
+        _ = Assert.Throws<InvalidOperationException>(() => parser.Parse(response));
     }
 
     [Theory]
@@ -38,7 +38,7 @@ public class ParseTests
         var response = BuildResponse(BuildBlock("text", text));
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => parser.Parse(response));
+        _ = Assert.Throws<InvalidOperationException>(() => parser.Parse(response));
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class ParseTests
         var response = BuildResponse(BuildBlock("tool_use", "ignored"));
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => parser.Parse(response));
+        _ = Assert.Throws<InvalidOperationException>(() => parser.Parse(response));
     }
 
     [Fact]

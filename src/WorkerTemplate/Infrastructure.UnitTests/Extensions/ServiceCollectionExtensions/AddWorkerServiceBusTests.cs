@@ -30,7 +30,7 @@ public class AddWorkerServiceBusTests
         var configuration = BuildValidConfiguration(topic: "orders");
 
         // Act
-        services.AddWorkerServiceBus(configuration);
+        _ = services.AddWorkerServiceBus(configuration);
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<ServiceBusOptions>>().Value;
 
         // Assert
@@ -45,7 +45,7 @@ public class AddWorkerServiceBusTests
         var configuration = BuildValidConfiguration(subscription: "worker");
 
         // Act
-        services.AddWorkerServiceBus(configuration);
+        _ = services.AddWorkerServiceBus(configuration);
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<ServiceBusOptions>>().Value;
 
         // Assert
@@ -60,7 +60,7 @@ public class AddWorkerServiceBusTests
         var configuration = BuildConfiguration(new Dictionary<string, string?>());
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddWorkerServiceBus(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddWorkerServiceBus(configuration));
     }
 
     [Theory]
@@ -74,7 +74,7 @@ public class AddWorkerServiceBusTests
         var configuration = BuildValidConfiguration(topic: topic);
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddWorkerServiceBus(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddWorkerServiceBus(configuration));
     }
 
     [Theory]
@@ -88,7 +88,7 @@ public class AddWorkerServiceBusTests
         var configuration = BuildValidConfiguration(subscription: subscription);
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => services.AddWorkerServiceBus(configuration));
+        _ = Assert.Throws<InvalidOperationException>(() => services.AddWorkerServiceBus(configuration));
     }
 
     [Fact]
