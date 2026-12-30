@@ -239,8 +239,7 @@ public class RunAsyncTests
 
         public async ValueTask DisposeAsync()
         {
-            _cancellation.Cancel();
-            await Run.WaitAsync(WaitTimeout);
+            await _cancellation.CancelAsync();
             _cancellation.Dispose();
             await _provider.DisposeAsync();
         }
