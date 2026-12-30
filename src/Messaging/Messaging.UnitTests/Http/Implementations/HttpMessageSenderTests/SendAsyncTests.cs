@@ -233,7 +233,7 @@ public class SendAsyncTests
         return new Sender(factory.Object);
     }
 
-    public record Reply(int Id);
+    private sealed record Reply(int Id);
 
     private sealed class StubHandler(HttpResponseMessage response) : HttpMessageHandler
     {
