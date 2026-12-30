@@ -158,7 +158,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<AccessibilityPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<AccessibilityPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
@@ -177,7 +177,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
                 .Build();
             var section = configuration.GetSection("TestSection");
 
-            Action action = () => section.ValidateConfigurationProperties<AccessibilityPropertyOptions>();
+            Action action = section.ValidateConfigurationProperties<AccessibilityPropertyOptions>;
 
             // Act
             var exception = Record.Exception(action);
