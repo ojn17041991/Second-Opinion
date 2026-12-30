@@ -12,6 +12,7 @@ dotnet_diagnostic.IDE0045.severity = none
 dotnet_diagnostic.IDE0046.severity = none
 dotnet_diagnostic.IDE0160.severity = none
 dotnet_diagnostic.CA1031.severity = none
+dotnet_diagnostic.CA1054.severity = none
 dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1724.severity = none
