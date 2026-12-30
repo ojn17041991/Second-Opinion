@@ -50,7 +50,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             // Assert
             Assert.NotNull(exception);
             _ = Assert.IsType<InvalidOperationException>(exception);
-            Assert.Contains("StringProp", exception.Message);
+            Assert.Contains("StringProp", exception.Message, StringComparison.Ordinal);
         }
 
         [Theory]
@@ -76,7 +76,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             // Assert
             Assert.NotNull(exception);
             _ = Assert.IsType<InvalidOperationException>(exception);
-            Assert.Contains("IntProp", exception.Message);
+            Assert.Contains("IntProp", exception.Message, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -122,9 +122,9 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             // Assert
             Assert.NotNull(exception);
             _ = Assert.IsType<InvalidOperationException>(exception);
-            Assert.Contains("StringProp1", exception.Message);
-            Assert.Contains("StringProp2", exception.Message);
-            Assert.Contains("IntProp", exception.Message);
+            Assert.Contains("StringProp1", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("StringProp2", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("IntProp", exception.Message, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -146,7 +146,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
 
             // Assert
             Assert.NotNull(exception);
-            Assert.Contains("TestSection", exception.Message);
+            Assert.Contains("TestSection", exception.Message, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -184,9 +184,9 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
 
             // Assert
             Assert.NotNull(exception);
-            Assert.Contains("PublicProperty", exception.Message);
-            Assert.Contains("InternalProperty", exception.Message);
-            Assert.Contains("ProtectedProperty", exception.Message);
+            Assert.Contains("PublicProperty", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("InternalProperty", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("ProtectedProperty", exception.Message, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -266,7 +266,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             // Assert
             Assert.NotNull(exception);
             _ = Assert.IsType<InvalidOperationException>(exception);
-            Assert.Contains("UriProp", exception.Message);
+            Assert.Contains("UriProp", exception.Message, StringComparison.Ordinal);
         }
     }
 

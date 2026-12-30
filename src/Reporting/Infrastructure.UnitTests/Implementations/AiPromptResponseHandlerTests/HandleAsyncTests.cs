@@ -52,7 +52,7 @@ public class HandleAsyncTests
         await handler.HandleAsync(BuildReport(Email), CancellationToken.None);
 
         // Assert
-        Assert.Contains(Prompt, emailSender.SentRequest!.PlainTextBody);
+        Assert.Contains(Prompt, emailSender.SentRequest!.PlainTextBody, StringComparison.Ordinal);
     }
 
     private static Sut BuildHandler(IEmailSender emailSender) =>

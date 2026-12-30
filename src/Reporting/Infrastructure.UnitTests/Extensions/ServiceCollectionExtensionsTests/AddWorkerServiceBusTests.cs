@@ -102,7 +102,7 @@ public class AddWorkerServiceBusTests
         var exception = Assert.Throws<InvalidOperationException>(() => services.AddWorkerServiceBus(configuration));
 
         // Assert
-        Assert.Contains("Subscription", exception.Message);
+        Assert.Contains("Subscription", exception.Message, StringComparison.Ordinal);
     }
 
     private static IConfiguration BuildValidConfiguration(string? topic = "orders", string? subscription = "worker") =>

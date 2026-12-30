@@ -68,7 +68,7 @@ public class PublishAsyncTests
         // Assert
         var entry = Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Error, entry.Level);
-        Assert.Contains(TopicName, entry.Message);
+        Assert.Contains(TopicName, entry.Message, StringComparison.Ordinal);
     }
 
     private static Sut BuildPublisher(IMessagePublisher messagePublisher, ILogger<Sut>? logger = null) =>

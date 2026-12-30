@@ -18,7 +18,7 @@ public class BuildTests
         var content = sut.Build(BuildReport());
 
         // Assert
-        Assert.Contains(Prompt, content.PlainTextBody);
+        Assert.Contains(Prompt, content.PlainTextBody, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -39,10 +39,10 @@ public class BuildTests
         var content = sut.Build(report);
 
         // Assert
-        Assert.Contains($"{AiModel.Claude}:", content.PlainTextBody);
-        Assert.Contains("claude reply", content.PlainTextBody);
-        Assert.Contains($"{AiModel.Gpt}:", content.PlainTextBody);
-        Assert.Contains("gpt reply", content.PlainTextBody);
+        Assert.Contains($"{AiModel.Claude}:", content.PlainTextBody, StringComparison.Ordinal);
+        Assert.Contains("claude reply", content.PlainTextBody, StringComparison.Ordinal);
+        Assert.Contains($"{AiModel.Gpt}:", content.PlainTextBody, StringComparison.Ordinal);
+        Assert.Contains("gpt reply", content.PlainTextBody, StringComparison.Ordinal);
     }
 
     private static PromptReport BuildReport() =>

@@ -148,7 +148,7 @@ public class SendAsyncTests
             sender.SendAsync(HttpMethod.Put, BaseAddress, "orders", new { Id = 1 }));
 
         // Assert
-        Assert.Contains(longBody, exception.Message);
+        Assert.Contains(longBody, exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

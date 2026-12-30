@@ -50,7 +50,7 @@ public class TryHandleAsyncTests
         _ = await handler.TryHandleAsync(context, new BadRequestException("Invalid."), CancellationToken.None);
 
         // Assert
-        Assert.StartsWith("application/problem+json", context.Response.ContentType);
+        Assert.StartsWith("application/problem+json", context.Response.ContentType, StringComparison.Ordinal);
     }
 
     [Fact]

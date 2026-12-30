@@ -59,7 +59,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
 
             // Assert
             Assert.NotNull(exception);
-            Assert.Contains("MissingSection", exception.Message);
+            Assert.Contains("MissingSection", exception.Message, StringComparison.Ordinal);
         }
     }
 }
