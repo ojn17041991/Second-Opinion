@@ -271,47 +271,47 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
     }
 
     // Test Options Classes
-    internal class AllPropertiesOptionsValid
+    internal sealed class AllPropertiesOptionsValid
     {
         public string? StringProp { get; set; }
         public int IntProp { get; set; }
     }
 
-    internal class StringPropertyOptions
+    internal sealed class StringPropertyOptions
     {
         public string? StringProp { get; set; }
     }
 
-    internal class NonNullableIntPropertyOptions
+    internal sealed class NonNullableIntPropertyOptions
     {
         public int IntProp { get; set; }
     }
 
-    internal class NullableIntPropertyOptions
+    internal sealed class NullableIntPropertyOptions
     {
         public int? NullableIntProp { get; set; }
     }
 
-    internal class MultiplePropertiesOptions
+    internal sealed class MultiplePropertiesOptions
     {
         public string? StringProp1 { get; set; }
         public string? StringProp2 { get; set; }
         public int IntProp { get; set; }
     }
 
-    internal class AccessibilityPropertyOptions
+    internal sealed class AccessibilityPropertyOptions
     {
         public string? PublicProperty { get; set; }
         internal string? InternalProperty { get; set; }
         protected string? ProtectedProperty { get; set; }
     }
 
-    internal class WriteOnlyPropertyOptions
+    internal sealed class WriteOnlyPropertyOptions
     {
         public string? WriteOnlyProperty { set { } }
     }
 
-    internal class ReferencePropertyOptions
+    internal sealed class ReferencePropertyOptions
     {
         public Uri? UriProp { get; set; }
     }
