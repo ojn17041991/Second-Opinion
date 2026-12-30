@@ -5,6 +5,7 @@ using Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using System.Globalization;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 namespace Infrastructure.Implementations.Agents;
@@ -15,6 +16,8 @@ public class GeminiAgent(
     IOptions<AiAgentOptions> options,
     IAiResponseParser<JsonDocument> responseParser) : IAiAgent
 {
+    private static readonly CompositeFormat GenerateContentRoute = CompositeFormat.Parse(GeminiConstants.GenerateContentRoute);
+
     public AiModel Model => AiModel.Gemini;
 
     public async Task<string> PromptAsync(string prompt)
@@ -25,7 +28,7 @@ public class GeminiAgent(
             HttpMethod.Post,
             string.Format(
                 CultureInfo.InvariantCulture,
-                GeminiConstants.GenerateContentRoute,
+                GenerateContentRoute,
                 Uri.EscapeDataString(geminiOptions.Value.Model)));
         request.Headers.Add(GeminiConstants.ApiKeyHeader, geminiOptions.Value.ApiKey);
         request.Content = JsonContent.Create(new
