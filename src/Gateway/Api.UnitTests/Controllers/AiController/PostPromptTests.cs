@@ -61,7 +61,7 @@ public class PostPromptTests
     }
 
     private static PromptRequest BuildRequest() =>
-        new() { Prompt = "Hello", Models = new HashSet<AiModel>() };
+        new() { Prompt = "Hello", Models = [] };
 
     private sealed class FakeAiHttpSender : IAiHttpSender
     {

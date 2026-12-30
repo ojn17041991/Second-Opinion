@@ -31,7 +31,7 @@ public class AddAiServiceBusOptionsTests
     {
         // Arrange
         var services = new ServiceCollection();
-        var configuration = BuildConfiguration(new Dictionary<string, string?>());
+        var configuration = BuildConfiguration([]);
 
         // Act & Assert
         _ = Assert.Throws<InvalidOperationException>(() => services.AddAiServiceBusOptions(configuration));

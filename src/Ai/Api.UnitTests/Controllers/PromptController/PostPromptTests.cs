@@ -50,7 +50,7 @@ public class PostPromptTests
     }
 
     private static PromptRequest BuildRequest() =>
-        new() { Prompt = "What is the weather like today in London?", Models = new HashSet<AiModel> { AiModel.Claude } };
+        new() { Prompt = "What is the weather like today in London?", Models = [AiModel.Claude] };
 
     private sealed class FakeAiPromptOrchestrator(PromptResponse response) : IAiPromptOrchestrator
     {

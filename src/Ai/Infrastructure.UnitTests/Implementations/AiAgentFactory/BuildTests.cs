@@ -54,7 +54,7 @@ public class BuildTests
     {
         // Arrange
         var factory = BuildFactory(new FakeAiAgent(AiModel.Claude));
-        var request = new PromptRequest { Prompt = "What is the weather like today in London?", Models = new HashSet<AiModel>() };
+        var request = new PromptRequest { Prompt = "What is the weather like today in London?", Models = [] };
 
         // Act
         var result = factory.Build(request);

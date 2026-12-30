@@ -174,7 +174,7 @@ public class PromptAsyncTests
         var request = new PromptRequest
         {
             Prompt = Prompt,
-            Models = new HashSet<AiModel> { AiModel.Claude },
+            Models = [AiModel.Claude],
             Email = "user@example.com"
         };
 
@@ -209,7 +209,7 @@ public class PromptAsyncTests
         new(factory, publisher ?? new FakeAiPromptReportPublisher(), NullLogger<Sut>.Instance);
 
     private static PromptRequest BuildRequest() =>
-        new() { Prompt = Prompt, Models = new HashSet<AiModel> { AiModel.Claude } };
+        new() { Prompt = Prompt, Models = [AiModel.Claude] };
 
     private sealed class FakeAiAgentFactory(params IAiAgent[] agents) : IAiAgentFactory
     {

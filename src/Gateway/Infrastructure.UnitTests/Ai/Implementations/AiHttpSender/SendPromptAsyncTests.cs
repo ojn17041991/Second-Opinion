@@ -103,7 +103,7 @@ public class SendPromptAsyncTests
         new(fake, Options.Create(new AiHttpOptions { BaseUrl = BaseUrl, PromptEndpoint = PromptEndpoint }));
 
     private static PromptRequest BuildRequest() =>
-        new() { Prompt = "Hello", Models = new HashSet<AiModel>() };
+        new() { Prompt = "Hello", Models = [] };
 
     private sealed class FakeHttpMessageSender : IHttpMessageSender
     {

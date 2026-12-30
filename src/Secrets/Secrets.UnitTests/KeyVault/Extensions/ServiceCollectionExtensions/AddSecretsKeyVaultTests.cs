@@ -62,7 +62,7 @@ public class AddSecretsKeyVaultTests
     {
         // Arrange
         var services = new ServiceCollection();
-        var configuration = CreateConfiguration(new Dictionary<string, string?>());
+        var configuration = CreateConfiguration([]);
 
         // Act
         var exception = Record.Exception(() =>

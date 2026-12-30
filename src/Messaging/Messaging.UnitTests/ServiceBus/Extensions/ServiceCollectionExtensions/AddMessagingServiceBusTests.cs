@@ -96,7 +96,7 @@ public class AddMessagingServiceBusTests
     {
         // Arrange
         var services = CreateServices();
-        var configuration = CreateConfiguration(new Dictionary<string, string?>());
+        var configuration = CreateConfiguration([]);
 
         // Act
         var exception = Record.Exception(() =>
