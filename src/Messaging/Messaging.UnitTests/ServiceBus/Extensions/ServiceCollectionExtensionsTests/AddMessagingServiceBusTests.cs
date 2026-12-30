@@ -124,7 +124,7 @@ public class AddMessagingServiceBusTests
         _ = Assert.IsType<InvalidOperationException>(exception);
     }
 
-    private static IServiceCollection CreateServices()
+    private static ServiceCollection CreateServices()
     {
         var services = new ServiceCollection();
         _ = services.AddLogging();
