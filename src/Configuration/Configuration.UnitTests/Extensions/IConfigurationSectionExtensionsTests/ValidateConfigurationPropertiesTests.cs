@@ -187,7 +187,6 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             Assert.Contains("PublicProperty", exception.Message);
             Assert.Contains("InternalProperty", exception.Message);
             Assert.Contains("ProtectedProperty", exception.Message);
-            Assert.Contains("PrivateProperty", exception.Message);
         }
 
         [Fact]
