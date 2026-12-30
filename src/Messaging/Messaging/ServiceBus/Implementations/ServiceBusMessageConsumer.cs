@@ -88,7 +88,7 @@ public class ServiceBusMessageConsumer(
         }
         finally
         {
-            await processor.StopProcessingAsync();
+            await processor.StopProcessingAsync(CancellationToken.None);
         }
     }
 }
