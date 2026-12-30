@@ -18,6 +18,9 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(AiAgentOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<AiAgentOptions>();
@@ -35,6 +38,9 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(AiServiceBusOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<AiServiceBusOptions>();
@@ -51,6 +57,9 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(GptOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<GptOptions>();
@@ -74,6 +83,9 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(GeminiOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<GeminiOptions>();
@@ -98,6 +110,9 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         var section = configuration.GetSection(ClaudeOptions.SectionName);
         section.ValidateConfigurationSection();
         section.ValidateConfigurationProperties<ClaudeOptions>();
