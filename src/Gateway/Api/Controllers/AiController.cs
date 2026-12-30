@@ -2,7 +2,7 @@
 using Infrastructure.Ai.Abstractions;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Gateway.Controllers
+namespace Api.Controllers;
 {
     /// <summary>
     /// Handles AI prompt requests by forwarding them to the AI service.

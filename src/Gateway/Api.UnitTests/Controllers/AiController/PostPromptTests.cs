@@ -2,7 +2,7 @@ using Contracts.Ai;
 using Contracts.Ai.Enums;
 using Infrastructure.Ai.Abstractions;
 using Microsoft.AspNetCore.Mvc;
-using Sut = Gateway.Controllers.AiController;
+using Sut = Api.Controllers.AiController;
 
 namespace Api.UnitTests.Controllers.AiController;
 
