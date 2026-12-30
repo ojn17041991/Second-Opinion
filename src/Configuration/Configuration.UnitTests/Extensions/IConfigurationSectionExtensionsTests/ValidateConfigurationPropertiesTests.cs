@@ -186,7 +186,7 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
             Assert.NotNull(exception);
             Assert.Contains("PublicProperty", exception.Message, StringComparison.Ordinal);
             Assert.Contains("InternalProperty", exception.Message, StringComparison.Ordinal);
-            Assert.Contains("ProtectedProperty", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("PrivateProperty", exception.Message, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -303,7 +303,8 @@ namespace Configuration.UnitTests.Extensions.IConfigurationSectionExtensionsTest
     {
         public string? PublicProperty { get; set; }
         internal string? InternalProperty { get; set; }
-        protected string? ProtectedProperty { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0051:Remove unused private members", Justification = "Read via reflection by the validator, so it is intentionally unused in code.")]
+        private string? PrivateProperty { get; set; }
     }
 
     internal sealed class WriteOnlyPropertyOptions
