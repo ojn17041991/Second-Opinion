@@ -79,7 +79,7 @@ public class RunAsyncTests
         await fixture.DeliverAsync("first");
 
         // Assert
-        Assert.Equal(new[] { "first" }, fixture.Handled.Select(item => item.Body));
+        Assert.Equal(["first"], fixture.Handled.Select(item => item.Body));
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class RunAsyncTests
         await fixture.DeliverAsync("after-error");
 
         // Assert
-        Assert.Equal(new[] { "after-error" }, fixture.Handled.Select(item => item.Body));
+        Assert.Equal(["after-error"], fixture.Handled.Select(item => item.Body));
     }
 
     [Fact]

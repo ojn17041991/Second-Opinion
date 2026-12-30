@@ -19,7 +19,7 @@ public class SendAsyncTests
         var sentMessages = new List<EmailMessage>();
         var clientMock = CreateClientMock(sentMessages);
         var sender = CreateSender(clientMock.Object);
-        var request = new EmailRequest(new[] { "first@example.com" }, "Subject", "Body");
+        var request = new EmailRequest(["first@example.com"], "Subject", "Body");
 
         // Act
         await sender.SendAsync(request);
@@ -35,7 +35,7 @@ public class SendAsyncTests
         var sentMessages = new List<EmailMessage>();
         var clientMock = CreateClientMock(sentMessages);
         var sender = CreateSender(clientMock.Object);
-        var request = new EmailRequest(new[] { "first@example.com" }, "Subject", "Body");
+        var request = new EmailRequest(["first@example.com"], "Subject", "Body");
 
         // Act
         await sender.SendAsync(request);
@@ -51,13 +51,13 @@ public class SendAsyncTests
         var sentMessages = new List<EmailMessage>();
         var clientMock = CreateClientMock(sentMessages);
         var sender = CreateSender(clientMock.Object);
-        var request = new EmailRequest(new[] { "first@example.com", "second@example.com" }, "Subject", "Body");
+        var request = new EmailRequest(["first@example.com", "second@example.com"], "Subject", "Body");
 
         // Act
         await sender.SendAsync(request);
 
         // Assert
-        Assert.Equal(new[] { "first@example.com", "second@example.com" }, sentMessages[0].Recipients.To.Select(a => a.Address));
+        Assert.Equal(["first@example.com", "second@example.com"], sentMessages[0].Recipients.To.Select(a => a.Address));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class SendAsyncTests
         var sentMessages = new List<EmailMessage>();
         var clientMock = CreateClientMock(sentMessages);
         var sender = CreateSender(clientMock.Object);
-        var request = new EmailRequest(new[] { "first@example.com" }, "Subject", "Body");
+        var request = new EmailRequest(["first@example.com"], "Subject", "Body");
 
         // Act
         await sender.SendAsync(request);
@@ -83,7 +83,7 @@ public class SendAsyncTests
         // Arrange
         var clientMock = new Mock<EmailClient>();
         var sender = CreateSender(clientMock.Object);
-        var request = new EmailRequest(Array.Empty<string>(), "Subject", "Body");
+        var request = new EmailRequest([], "Subject", "Body");
 
         // Act & Assert
         _ = await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(request));
@@ -95,7 +95,7 @@ public class SendAsyncTests
         // Arrange
         var clientMock = new Mock<EmailClient>();
         var sender = CreateSender(clientMock.Object);
-        var request = new EmailRequest(Array.Empty<string>(), "Subject", "Body");
+        var request = new EmailRequest([], "Subject", "Body");
 
         // Act
         _ = await Assert.ThrowsAsync<ArgumentException>(() => sender.SendAsync(request));
