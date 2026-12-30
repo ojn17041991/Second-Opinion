@@ -13,6 +13,14 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "Rebuild All",
+      "type": "shell",
+      "command": "dotnet",
+      "args": ["build", "src\\Second-Opinion.slnx", "--no-incremental"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "Test All",
       "type": "shell",
       "command": "dotnet",
