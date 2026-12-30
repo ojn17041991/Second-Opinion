@@ -88,7 +88,7 @@ public class SendPromptAsyncTests
     public async Task SendPromptAsync_ValidRequest_ReturnsSenderResponse()
     {
         // Arrange
-        var expected = new PromptResponse(new List<AgentResponse>());
+        var expected = new PromptResponse([]);
         var fake = new FakeHttpMessageSender { Response = expected };
         var sender = BuildSender(fake);
 

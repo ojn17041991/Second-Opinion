@@ -12,7 +12,7 @@ public class PostPromptTests
     public async Task PostPrompt_ValidRequest_ReturnsOkResult()
     {
         // Arrange
-        var controller = new Sut(new FakeAiHttpSender(new PromptResponse(new List<AgentResponse>())));
+        var controller = new Sut(new FakeAiHttpSender(new PromptResponse([])));
 
         // Act
         var result = await controller.PostPrompt(BuildRequest());
@@ -25,7 +25,7 @@ public class PostPromptTests
     public async Task PostPrompt_ValidRequest_ReturnsSenderResponseAsValue()
     {
         // Arrange
-        var expected = new PromptResponse(new List<AgentResponse>());
+        var expected = new PromptResponse([]);
         var controller = new Sut(new FakeAiHttpSender(expected));
 
         // Act
@@ -39,7 +39,7 @@ public class PostPromptTests
     public async Task PostPrompt_ValidRequest_ForwardsSameRequestToSender()
     {
         // Arrange
-        var fake = new FakeAiHttpSender(new PromptResponse(new List<AgentResponse>()));
+        var fake = new FakeAiHttpSender(new PromptResponse([]));
         var controller = new Sut(fake);
         var request = BuildRequest();
 

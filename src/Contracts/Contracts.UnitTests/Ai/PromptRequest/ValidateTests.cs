@@ -101,7 +101,7 @@ namespace Contracts.UnitTests.Ai.PromptRequest
             return new Request
             {
                 Prompt = prompt,
-                Models = new HashSet<AiModel>(models)
+                Models = [.. models]
             };
         }
 

@@ -75,5 +75,5 @@ public class BuildTests
     }
 
     private static PromptRequest BuildRequest(params AiModel[] models) =>
-        new() { Prompt = "What is the weather like today in London?", Models = new HashSet<AiModel>(models) };
+        new() { Prompt = "What is the weather like today in London?", Models = [.. models] };
 }
