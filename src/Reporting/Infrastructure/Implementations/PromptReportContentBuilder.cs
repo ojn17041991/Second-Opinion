@@ -1,6 +1,7 @@
 using Contracts.Ai;
 using Infrastructure.Abstractions;
 using Infrastructure.Models;
+using System.Globalization;
 using System.Text;
 
 namespace Infrastructure.Implementations;
@@ -18,7 +19,7 @@ public class PromptReportContentBuilder : IPromptReportContentBuilder
 
         foreach (var response in report.Response.Responses)
         {
-            _ = builder.AppendLine($"{response.Model}:");
+            _ = builder.AppendLine(CultureInfo.InvariantCulture, $"{response.Model}:");
             _ = builder.AppendLine(response.Response);
             _ = builder.AppendLine();
         }
