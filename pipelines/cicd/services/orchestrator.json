@@ -6,30 +6,13 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "9402200185774851564"
+      "templateHash": "11389135012802958451"
     }
   },
   "functions": [
     {
       "namespace": "__bicep",
       "members": {
-        "getApiServiceEnvironmentVariableName": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "serviceName"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('Services__{0}__BaseUrl', parameters('serviceName'))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
         "getAppConfigurationName": {
           "parameters": [
             {
@@ -118,35 +101,6 @@
             }
           }
         },
-        "getInternalContainerAppUrl": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "projectName"
-            },
-            {
-              "type": "string",
-              "name": "serviceName"
-            },
-            {
-              "type": "string",
-              "name": "environment"
-            },
-            {
-              "type": "string",
-              "name": "defaultDomain"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('https://{0}.internal.{1}', _1.getContainerAppName(parameters('projectName'), parameters('serviceName'), parameters('environment')), parameters('defaultDomain'))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
         "getMonitorName": {
           "parameters": [
             {
@@ -194,31 +148,6 @@
     {
       "namespace": "_1",
       "members": {
-        "getContainerAppName": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "projectName"
-            },
-            {
-              "type": "string",
-              "name": "serviceName"
-            },
-            {
-              "type": "string",
-              "name": "environment"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('ca-{0}-{1}-{2}', parameters('projectName'), toLower(parameters('serviceName')), parameters('environment'))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
         "getUniqueSuffix": {
           "parameters": [
             {
@@ -286,7 +215,8 @@
     "$fxv#0": "{\r\n    \"services\": [\r\n        {\r\n            \"name\": \"Gateway\",\r\n            \"type\": \"api\",\r\n            \"externalIngress\": true\r\n        },\r\n        {\r\n            \"name\": \"Ai\",\r\n            \"type\": \"api\",\r\n            \"externalIngress\": false\r\n        },\r\n        {\r\n            \"name\": \"Reporting\",\r\n            \"type\": \"worker\",\r\n            \"externalIngress\": false\r\n        }\r\n    ]\r\n}",
     "$fxv#1": "{\r\n    \"allowedIpRanges\": [\r\n        \"87.192.107.1/32\"\r\n    ]\r\n}\r\n",
     "services": "[json(variables('$fxv#0')).services]",
-    "allowedIpRanges": "[json(variables('$fxv#1')).allowedIpRanges]"
+    "allowedIpRanges": "[json(variables('$fxv#1')).allowedIpRanges]",
+    "internalApiServiceNames": "[map(filter(variables('services'), lambda('service', and(equals(lambdaVariables('service').type, 'api'), not(lambdaVariables('service').externalIngress)))), lambda('service', lambdaVariables('service').name))]"
   },
   "resources": {
     "containerAppEnvironment": {
@@ -817,6 +747,253 @@
         "[format('rbac[{0}]', copyIndex())]"
       ]
     },
+    "appConfigurationSettings": {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "cicd-appconfiguration",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "projectName": {
+            "value": "[parameters('projectName')]"
+          },
+          "serviceNames": {
+            "value": "[variables('internalApiServiceNames')]"
+          },
+          "containerAppEnvironmentDefaultDomain": {
+            "value": "[reference('containerAppEnvironment').defaultDomain]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.48.1.52935",
+              "templateHash": "2287943644034265623"
+            }
+          },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getApiServiceConfigurationKey": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "serviceName"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('Services:{0}:BaseUrl', parameters('serviceName'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getAppConfigurationKeyValueName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "key"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[replace(replace(uriComponent(parameters('key')), '~', '~7E'), '%', '~')]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getAppConfigurationName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ac-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getInternalContainerAppUrl": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "serviceName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    },
+                    {
+                      "type": "string",
+                      "name": "defaultDomain"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('https://{0}.internal.{1}', _1.getContainerAppName(parameters('projectName'), parameters('serviceName'), parameters('environment')), parameters('defaultDomain'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getContainerAppName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "serviceName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ca-{0}-{1}-{2}', parameters('projectName'), toLower(parameters('serviceName')), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "parameters": {
+            "environment": {
+              "type": "string",
+              "allowedValues": [
+                "pre",
+                "prod"
+              ],
+              "metadata": {
+                "description": "Environment name, used as the name suffix."
+              }
+            },
+            "projectName": {
+              "type": "string",
+              "allowedValues": [
+                "so"
+              ],
+              "metadata": {
+                "description": "Project name, shortened for resource naming."
+              }
+            },
+            "serviceNames": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "metadata": {
+                "description": "Names of internal API services to publish to App Configuration."
+              }
+            },
+            "containerAppEnvironmentDefaultDomain": {
+              "type": "string",
+              "metadata": {
+                "description": "Default domain of the shared Container Apps environment."
+              }
+            }
+          },
+          "resources": {
+            "appConfiguration": {
+              "existing": true,
+              "type": "Microsoft.AppConfiguration/configurationStores",
+              "apiVersion": "2024-05-01",
+              "name": "[__bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "serviceBaseUrls": {
+              "copy": {
+                "name": "serviceBaseUrls",
+                "count": "[length(parameters('serviceNames'))]"
+              },
+              "type": "Microsoft.AppConfiguration/configurationStores/keyValues",
+              "apiVersion": "2024-05-01",
+              "name": "[format('{0}/{1}', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment')), __bicep.getAppConfigurationKeyValueName(__bicep.getApiServiceConfigurationKey(parameters('serviceNames')[copyIndex()])))]",
+              "properties": {
+                "value": "[__bicep.getInternalContainerAppUrl(parameters('projectName'), parameters('serviceNames')[copyIndex()], parameters('environment'), parameters('containerAppEnvironmentDefaultDomain'))]"
+              }
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "containerAppEnvironment"
+      ]
+    },
     "apps": {
       "copy": {
         "name": "apps",
@@ -865,9 +1042,6 @@
           "appConfigurationEndpoint": {
             "value": "[reference('appConfiguration').endpoint]"
           },
-          "apiServiceEnvironmentVariables": {
-            "value": "[map(filter(variables('services'), lambda('service', and(equals(lambdaVariables('service').type, 'api'), not(lambdaVariables('service').externalIngress)))), lambda('service', createObject('name', __bicep.getApiServiceEnvironmentVariableName(lambdaVariables('service').name), 'value', __bicep.getInternalContainerAppUrl(parameters('projectName'), lambdaVariables('service').name, parameters('environment'), reference('containerAppEnvironment').defaultDomain))))]"
-          },
           "tag": {
             "value": "[parameters('tag')]"
           }
@@ -880,7 +1054,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "3716907794010643224"
+              "templateHash": "14485511438180798513"
             }
           },
           "functions": [
@@ -1071,24 +1245,6 @@
                 "description": "Endpoint of the shared App Configuration store."
               }
             },
-            "apiServiceEnvironmentVariables": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "value": {
-                    "type": "string"
-                  }
-                }
-              },
-              "defaultValue": [],
-              "metadata": {
-                "description": "Internal addresses of API services in the Container Apps environment."
-              }
-            },
             "tag": {
               "type": "string",
               "minLength": 1,
@@ -1151,7 +1307,20 @@
                     {
                       "image": "[variables('containerImage')]",
                       "name": "[__bicep.getContainerName(parameters('projectName'), parameters('serviceName'))]",
-                      "env": "[concat(createArray(createObject('name', 'Azure__ManagedIdentity__ClientId', 'value', parameters('managedIdentityClientId')), createObject('name', 'ApplicationInsights__ConnectionString', 'secretRef', 'appinsights-connection-string'), createObject('name', 'AppConfiguration__Endpoint', 'value', parameters('appConfigurationEndpoint'))), parameters('apiServiceEnvironmentVariables'))]",
+                      "env": [
+                        {
+                          "name": "Azure__ManagedIdentity__ClientId",
+                          "value": "[parameters('managedIdentityClientId')]"
+                        },
+                        {
+                          "name": "ApplicationInsights__ConnectionString",
+                          "secretRef": "appinsights-connection-string"
+                        },
+                        {
+                          "name": "AppConfiguration__Endpoint",
+                          "value": "[parameters('appConfigurationEndpoint')]"
+                        }
+                      ],
                       "resources": {
                         "cpu": 1,
                         "memory": "2Gi"
@@ -1170,8 +1339,8 @@
       },
       "dependsOn": [
         "appConfiguration",
+        "appConfigurationSettings",
         "applicationInsights",
-        "containerAppEnvironment",
         "[format('rbac[{0}]', copyIndex())]",
         "[format('rbac[{0}]', copyIndex())]",
         "[format('shared[{0}]', copyIndex())]"

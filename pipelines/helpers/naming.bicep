@@ -74,8 +74,8 @@ func getContainerAppName(projectName string, serviceName string, environment str
   'ca-${projectName}-${toLower(serviceName)}-${environment}'
 
 @export()
-func getApiServiceEnvironmentVariableName(serviceName string) string =>
-  'Services__${serviceName}__BaseUrl'
+func getApiServiceConfigurationKey(serviceName string) string =>
+  'Services:${serviceName}:BaseUrl'
 
 @export()
 func getInternalContainerAppUrl(projectName string, serviceName string, environment string, defaultDomain string) string =>

@@ -38,12 +38,6 @@ param applicationInsightsConnectionString string
 @description('Endpoint of the shared App Configuration store.')
 param appConfigurationEndpoint string
 
-@description('Internal addresses of API services in the Container Apps environment.')
-param apiServiceEnvironmentVariables {
-  name: string
-  value: string
-}[] = []
-
 @description('Container image tag to deploy.')
 @minLength(1)
 param tag string
@@ -99,7 +93,7 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
         {
           image: containerImage
           name: getContainerName(projectName, serviceName)
-          env: concat([
+          env: [
             {
               name: 'Azure__ManagedIdentity__ClientId'
               value: managedIdentityClientId
@@ -112,7 +106,7 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
               name: 'AppConfiguration__Endpoint'
               value: appConfigurationEndpoint
             }
-          ], apiServiceEnvironmentVariables)
+          ]
           resources: {
             cpu: 1
             memory: '2Gi'
