@@ -13,7 +13,7 @@ public class AddAiAgentOptionsTests
     {
         // Arrange
         var services = new ServiceCollection();
-        var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Ai:Agents:TimeoutSeconds"] = "30" });
+        var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Agents:TimeoutSeconds"] = "30" });
 
         // Act
         var result = services.AddAiAgentOptions(configuration);
@@ -27,7 +27,7 @@ public class AddAiAgentOptionsTests
     {
         // Arrange
         var services = new ServiceCollection();
-        var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Ai:Agents:TimeoutSeconds"] = "30" });
+        var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Agents:TimeoutSeconds"] = "30" });
 
         // Act
         _ = services.AddAiAgentOptions(configuration);
@@ -53,7 +53,7 @@ public class AddAiAgentOptionsTests
     {
         // Arrange
         var services = new ServiceCollection();
-        var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Ai:Agents:TimeoutSeconds"] = "0" });
+        var configuration = BuildConfiguration(new Dictionary<string, string?> { ["Agents:TimeoutSeconds"] = "0" });
         _ = services.AddAiAgentOptions(configuration);
         var provider = services.BuildServiceProvider();
 

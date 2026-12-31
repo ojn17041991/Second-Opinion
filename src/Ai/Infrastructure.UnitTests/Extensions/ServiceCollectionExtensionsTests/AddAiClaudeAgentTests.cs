@@ -49,10 +49,10 @@ public class AddAiClaudeAgentTests
     }
 
     [Theory]
-    [InlineData("Ai:Agents:Claude:BaseUrl")]
-    [InlineData("Ai:Agents:Claude:Model")]
-    [InlineData("Ai:Agents:Claude:ApiKey")]
-    [InlineData("Ai:Agents:Claude:MaxTokens")]
+    [InlineData("Agents:Claude:BaseUrl")]
+    [InlineData("Agents:Claude:Model")]
+    [InlineData("Agents:Claude:ApiKey")]
+    [InlineData("Agents:Claude:MaxTokens")]
     public void AddAiClaudeAgent_BlankRequiredValue_ThrowsInvalidOperationException(string blankKey)
     {
         // Arrange
@@ -69,9 +69,9 @@ public class AddAiClaudeAgentTests
 
     private static Dictionary<string, string?> BuildValidValues() => new()
     {
-        ["Ai:Agents:Claude:BaseUrl"] = "https://claude.example.com/",
-        ["Ai:Agents:Claude:Model"] = "claude-test",
-        ["Ai:Agents:Claude:ApiKey"] = "claude-key",
-        ["Ai:Agents:Claude:MaxTokens"] = "1024"
+        ["Agents:Claude:BaseUrl"] = "https://claude.example.com/",
+        ["Agents:Claude:Model"] = "claude-test",
+        ["Agents:Claude:ApiKey"] = "claude-key",
+        ["Agents:Claude:MaxTokens"] = "1024"
     };
 }

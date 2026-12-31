@@ -15,7 +15,7 @@ public class AddAiServiceBusOptionsTests
         var services = new ServiceCollection();
         var configuration = BuildConfiguration(new Dictionary<string, string?>
         {
-            ["Ai:Messaging:ServiceBus:TopicName"] = "sbt-so-prompt"
+            ["Api:ServiceBus:TopicName"] = "sbt-so-prompt"
         });
 
         // Act
@@ -47,7 +47,7 @@ public class AddAiServiceBusOptionsTests
         var services = new ServiceCollection();
         var configuration = BuildConfiguration(new Dictionary<string, string?>
         {
-            ["Ai:Messaging:ServiceBus:TopicName"] = topicName
+            ["Api:ServiceBus:TopicName"] = topicName
         });
 
         // Act & Assert

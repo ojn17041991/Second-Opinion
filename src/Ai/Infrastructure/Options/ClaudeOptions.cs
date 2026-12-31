@@ -4,7 +4,10 @@ namespace Infrastructure.Options;
 
 public class ClaudeOptions
 {
-    public const string SectionName = "Ai:Agents:Claude";
+    /// <summary>
+    /// The configuration section for Claude agent settings.
+    /// </summary>
+    public const string SectionName = "Agents:Claude";
 
     public string BaseUrl { get; set; } = string.Empty;
     public string Model { get; set; } = string.Empty;

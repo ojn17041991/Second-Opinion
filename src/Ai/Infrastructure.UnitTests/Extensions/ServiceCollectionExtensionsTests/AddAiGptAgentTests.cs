@@ -50,8 +50,8 @@ public class AddAiGptAgentTests
     }
 
     [Theory]
-    [InlineData("Ai:Agents:Gpt:Model")]
-    [InlineData("Ai:Agents:Gpt:ApiKey")]
+    [InlineData("Agents:Gpt:Model")]
+    [InlineData("Agents:Gpt:ApiKey")]
     public void AddAiGptAgent_BlankRequiredValue_ThrowsInvalidOperationException(string blankKey)
     {
         // Arrange
@@ -68,7 +68,7 @@ public class AddAiGptAgentTests
 
     private static Dictionary<string, string?> BuildValidValues() => new()
     {
-        ["Ai:Agents:Gpt:Model"] = "gpt-test",
-        ["Ai:Agents:Gpt:ApiKey"] = "gpt-key"
+        ["Agents:Gpt:Model"] = "gpt-test",
+        ["Agents:Gpt:ApiKey"] = "gpt-key"
     };
 }
