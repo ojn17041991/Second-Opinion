@@ -8,7 +8,6 @@ using Infrastructure.Ai.Implementations;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
 using Scalar.AspNetCore;
-using Secrets.KeyVault.Extensions;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,7 +46,6 @@ builder.Services.AddGatewayAiHttp(builder.Configuration);
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddOpenApi();
-builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 
 builder.Services.AddScoped<IAiHttpSender, AiHttpSender>();
 

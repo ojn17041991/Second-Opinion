@@ -5,7 +5,6 @@ using Exceptions.Extensions;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
 using Scalar.AspNetCore;
-using Secrets.KeyVault.Extensions;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,7 +42,6 @@ builder.Services.AddExceptionHandling();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddOpenApi();
-builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 
 var app = builder.Build();
 

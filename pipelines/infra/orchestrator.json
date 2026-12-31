@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "6120077275188887215"
+      "templateHash": "2904763638508830256"
     }
   },
   "functions": [
@@ -1814,7 +1814,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "1631599835092067483"
+              "templateHash": "13234945822157885903"
             }
           },
           "functions": [
@@ -2114,17 +2114,6 @@
               "properties": {
                 "value": "[if(equals(variables('settings')[copyIndex()].source, 'secret'), string(createObject('uri', uri(reference('keyVault').vaultUri, format('secrets/{0}', variables('settings')[copyIndex()].value)))), variables('settings')[copyIndex()].value)]",
                 "contentType": "[if(equals(variables('settings')[copyIndex()].source, 'secret'), variables('keyVaultReferenceContentType'), null())]"
-              },
-              "dependsOn": [
-                "keyVault"
-              ]
-            },
-            "keyVaultUrl": {
-              "type": "Microsoft.AppConfiguration/configurationStores/keyValues",
-              "apiVersion": "2024-05-01",
-              "name": "[format('{0}/{1}', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment')), __bicep.getAppConfigurationKeyValueName('Secrets:KeyVault:Url'))]",
-              "properties": {
-                "value": "[reference('keyVault').vaultUri]"
               },
               "dependsOn": [
                 "keyVault"

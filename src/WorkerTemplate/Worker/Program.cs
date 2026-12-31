@@ -4,7 +4,6 @@ using Configuration.AppConfiguration.Extensions;
 using Infrastructure.Extensions;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
-using Secrets.KeyVault.Extensions;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -31,7 +30,6 @@ builder.Services.AddAppConfiguration(builder.Configuration, credential);
 builder.Services.AddHostedService<Worker.Worker>();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
-builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 builder.Services.AddWorkerServiceBus(builder.Configuration);
 
 var host = builder.Build();
