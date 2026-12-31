@@ -1,6 +1,7 @@
 using Azure.Core;
 using Azure.Identity;
 using Communication.Email.Extensions;
+using Configuration.AppConfiguration.Extensions;
 using Infrastructure.Abstractions;
 using Infrastructure.Extensions;
 using Infrastructure.Implementations;
@@ -30,6 +31,7 @@ else
     );
 }
 
+builder.Services.AddAppConfiguration(builder.Configuration, credential);
 builder.Services.AddCommunicationEmail(builder.Configuration, credential);
 builder.Services.AddHostedService<Worker.Worker>();
 builder.Services.AddMessagingHttp();

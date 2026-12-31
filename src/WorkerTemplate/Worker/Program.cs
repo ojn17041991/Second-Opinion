@@ -1,5 +1,6 @@
 using Azure.Core;
 using Azure.Identity;
+using Configuration.AppConfiguration.Extensions;
 using Infrastructure.Extensions;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
@@ -26,6 +27,7 @@ else
     );
 }
 
+builder.Services.AddAppConfiguration(builder.Configuration, credential);
 builder.Services.AddHostedService<Worker.Worker>();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);

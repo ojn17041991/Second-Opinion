@@ -1,5 +1,6 @@
 using Azure.Core;
 using Azure.Identity;
+using Configuration.AppConfiguration.Extensions;
 using Exceptions.Extensions;
 using Infrastructure.Ai.Abstractions;
 using Infrastructure.Ai.Extensions;
@@ -40,6 +41,7 @@ builder.Services
         )
     );
 
+builder.Services.AddAppConfiguration(builder.Configuration, credential);
 builder.Services.AddExceptionHandling();
 builder.Services.AddGatewayAiHttp(builder.Configuration);
 builder.Services.AddMessagingHttp();
