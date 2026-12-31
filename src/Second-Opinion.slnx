@@ -59,10 +59,6 @@
     <Project Path="Reporting/Worker.UnitTests/Worker.UnitTests.csproj" />
     <Project Path="Reporting/Worker/Worker.csproj" />
   </Folder>
-  <Folder Name="/Secrets/">
-    <Project Path="Secrets/Secrets.UnitTests/Secrets.UnitTests.csproj" />
-    <Project Path="Secrets/Secrets/Secrets.csproj" />
-  </Folder>
   <Folder Name="/WorkerTemplate/">
     <Project Path="WorkerTemplate/Application.UnitTests/Application.UnitTests.csproj" />
     <Project Path="WorkerTemplate/Application/Application.csproj" />

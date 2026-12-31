@@ -4,7 +4,6 @@
     <Project Path="../Contracts/Contracts/Contracts.csproj" />
     <Project Path="../Exceptions/Exceptions/Exceptions.csproj" />
     <Project Path="../Messaging/Messaging/Messaging.csproj" />
-    <Project Path="../Secrets/Secrets/Secrets.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="Api/Api.csproj" />
