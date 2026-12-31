@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "1142927830144058850"
+      "templateHash": "5544464312151599323"
     }
   },
   "functions": [
@@ -413,6 +413,149 @@
                 "enableSoftDelete": true,
                 "softDeleteRetentionInDays": 7
               }
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "resourceGroups"
+      ]
+    },
+    "appConfiguration": {
+      "condition": "[parameters('shared')]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "infra-appconfiguration",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "projectName": {
+            "value": "[parameters('projectName')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.48.1.52935",
+              "templateHash": "508552711616449227"
+            }
+          },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getAppConfigurationName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ac-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "parameters": {
+            "environment": {
+              "type": "string",
+              "allowedValues": [
+                "dev",
+                "pre",
+                "prod"
+              ],
+              "metadata": {
+                "description": "Environment name, used as the name suffix."
+              }
+            },
+            "projectName": {
+              "type": "string",
+              "allowedValues": [
+                "so"
+              ],
+              "metadata": {
+                "description": "Project name, shortened for resource naming."
+              }
+            }
+          },
+          "resources": {
+            "appConfiguration": {
+              "type": "Microsoft.AppConfiguration/configurationStores",
+              "apiVersion": "2024-05-01",
+              "name": "[__bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))]",
+              "location": "[resourceGroup().location]",
+              "sku": {
+                "name": "standard"
+              },
+              "properties": {
+                "disableLocalAuth": true,
+                "dataPlaneProxy": {
+                  "authenticationMode": "Pass-through"
+                }
+              }
+            }
+          },
+          "outputs": {
+            "endpoint": {
+              "type": "string",
+              "value": "[reference('appConfiguration').endpoint]"
             }
           }
         }
@@ -1223,13 +1366,38 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "13718318157883914520"
+              "templateHash": "11643151735771708530"
             }
           },
           "functions": [
             {
               "namespace": "__bicep",
               "members": {
+                "getAppConfigurationName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ac-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../helpers/naming.bicep"
+                    }
+                  }
+                },
                 "getCommunicationServiceName": {
                   "parameters": [
                     {
@@ -1374,6 +1542,7 @@
           },
           "variables": {
             "secretsOfficerRoleId": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7",
+            "appConfigurationDataOwnerRoleId": "5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b",
             "communicationEmailServiceOwnerRoleId": "09976791-48a7-449e-bb21-39d1a415f350"
           },
           "resources": {
@@ -1390,6 +1559,23 @@
               "name": "[guid(resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('adminPrincipalId'), variables('secretsOfficerRoleId'))]",
               "properties": {
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('secretsOfficerRoleId'))]",
+                "principalId": "[parameters('adminPrincipalId')]",
+                "principalType": "User"
+              }
+            },
+            "appConfiguration": {
+              "existing": true,
+              "type": "Microsoft.AppConfiguration/configurationStores",
+              "apiVersion": "2024-05-01",
+              "name": "[__bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "appConfigurationAdminRoleAssignment": {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.AppConfiguration/configurationStores', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.AppConfiguration/configurationStores', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('adminPrincipalId'), variables('appConfigurationDataOwnerRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('appConfigurationDataOwnerRoleId'))]",
                 "principalId": "[parameters('adminPrincipalId')]",
                 "principalType": "User"
               }
@@ -1436,13 +1622,162 @@
         }
       },
       "dependsOn": [
+        "appConfiguration",
         "communication",
         "keyvault",
         "servicebus"
       ]
+    },
+    "deployment": {
+      "condition": "[and(and(parameters('shared'), not(equals(parameters('environment'), 'dev'))), not(equals(deployer().objectId, parameters('adminPrincipalId'))))]",
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "infra-deployment",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "projectName": {
+            "value": "[parameters('projectName')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.48.1.52935",
+              "templateHash": "14048113962917628426"
+            }
+          },
+          "functions": [
+            {
+              "namespace": "__bicep",
+              "members": {
+                "getAppConfigurationName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ac-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "namespace": "_1",
+              "members": {
+                "getUniqueSuffix": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[uniqueString(parameters('subscriptionId'), parameters('projectName'), parameters('environment'))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../helpers/naming.bicep"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "parameters": {
+            "environment": {
+              "type": "string",
+              "allowedValues": [
+                "dev",
+                "pre",
+                "prod"
+              ],
+              "metadata": {
+                "description": "Environment name, used as the name suffix."
+              }
+            },
+            "projectName": {
+              "type": "string",
+              "allowedValues": [
+                "so"
+              ],
+              "metadata": {
+                "description": "Project name, shortened for resource naming."
+              }
+            }
+          },
+          "variables": {
+            "appConfigurationDataOwnerRoleId": "5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b",
+            "deploymentPrincipalId": "[deployer().objectId]"
+          },
+          "resources": {
+            "appConfiguration": {
+              "existing": true,
+              "type": "Microsoft.AppConfiguration/configurationStores",
+              "apiVersion": "2024-05-01",
+              "name": "[__bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "appConfigurationDeploymentRoleAssignment": {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.AppConfiguration/configurationStores', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.AppConfiguration/configurationStores', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))), variables('deploymentPrincipalId'), variables('appConfigurationDataOwnerRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('appConfigurationDataOwnerRoleId'))]",
+                "principalId": "[variables('deploymentPrincipalId')]",
+                "principalType": "ServicePrincipal"
+              }
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "appConfiguration"
+      ]
     }
   },
   "outputs": {
+    "appConfigurationEndpoint": {
+      "type": "string",
+      "nullable": true,
+      "value": "[if(parameters('shared'), reference('appConfiguration').outputs.endpoint.value, null())]"
+    },
     "logAnalyticsWorkspaceId": {
       "type": "string",
       "nullable": true,

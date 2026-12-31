@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "14253612745765708956"
+      "templateHash": "3275408263193155045"
     }
   },
   "functions": [
@@ -72,6 +72,31 @@
             }
           }
         },
+        "getCommunicationServiceName": {
+          "parameters": [
+            {
+              "type": "string",
+              "name": "subscriptionId"
+            },
+            {
+              "type": "string",
+              "name": "projectName"
+            },
+            {
+              "type": "string",
+              "name": "environment"
+            }
+          ],
+          "output": {
+            "type": "string",
+            "value": "[format('acs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+          },
+          "metadata": {
+            "__bicep_imported_from!": {
+              "sourceTemplate": "../../helpers/naming.bicep"
+            }
+          }
+        },
         "getContainerAppEnvironmentName": {
           "parameters": [
             {
@@ -86,6 +111,31 @@
           "output": {
             "type": "string",
             "value": "[format('cae-{0}-{1}', parameters('projectName'), parameters('environment'))]"
+          },
+          "metadata": {
+            "__bicep_imported_from!": {
+              "sourceTemplate": "../../helpers/naming.bicep"
+            }
+          }
+        },
+        "getEmailServiceName": {
+          "parameters": [
+            {
+              "type": "string",
+              "name": "subscriptionId"
+            },
+            {
+              "type": "string",
+              "name": "projectName"
+            },
+            {
+              "type": "string",
+              "name": "environment"
+            }
+          ],
+          "output": {
+            "type": "string",
+            "value": "[format('ecs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
           },
           "metadata": {
             "__bicep_imported_from!": {
@@ -323,11 +373,20 @@
       "metadata": {
         "description": "Container image tag to deploy. Must be supplied at deployment time."
       }
+    },
+    "enforceIpRestrictions": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Whether external ingress should only accept the IP ranges in ips.json."
+      }
     }
   },
   "variables": {
     "$fxv#0": "{\r\n    \"services\": [\r\n        {\r\n            \"name\": \"Gateway\",\r\n            \"type\": \"api\",\r\n            \"externalIngress\": true\r\n        },\r\n        {\r\n            \"name\": \"Ai\",\r\n            \"type\": \"api\",\r\n            \"externalIngress\": false\r\n        },\r\n        {\r\n            \"name\": \"Reporting\",\r\n            \"type\": \"worker\",\r\n            \"externalIngress\": false\r\n        }\r\n    ]\r\n}",
-    "services": "[json(variables('$fxv#0')).services]"
+    "$fxv#1": "{\r\n    \"allowedIpRanges\": [\r\n        \"87.192.107.1/32\"\r\n    ]\r\n}\r\n",
+    "services": "[json(variables('$fxv#0')).services]",
+    "allowedIpRanges": "[json(variables('$fxv#1')).allowedIpRanges]"
   },
   "resources": {
     "containerAppEnvironment": {
@@ -336,6 +395,27 @@
       "apiVersion": "2024-03-01",
       "resourceGroup": "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
       "name": "[__bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment'))]"
+    },
+    "communicationService": {
+      "existing": true,
+      "type": "Microsoft.Communication/communicationServices",
+      "apiVersion": "2023-04-01",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "name": "[__bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
+    },
+    "emailService": {
+      "existing": true,
+      "type": "Microsoft.Communication/emailServices",
+      "apiVersion": "2023-04-01",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "name": "[__bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
+    },
+    "azureManagedDomain": {
+      "existing": true,
+      "type": "Microsoft.Communication/emailServices/domains",
+      "apiVersion": "2023-04-01",
+      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
+      "name": "[format('{0}/{1}', __bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment')), 'AzureManagedDomain')]"
     },
     "keyVault": {
       "existing": true,
@@ -585,13 +665,63 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "1308153900648361488"
+              "templateHash": "9749973219454058878"
             }
           },
           "functions": [
             {
               "namespace": "__bicep",
               "members": {
+                "getAppConfigurationName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('appcs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getCommunicationServiceName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('acs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
                 "getKeyVaultName": {
                   "parameters": [
                     {
@@ -714,8 +844,10 @@
           },
           "variables": {
             "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6",
+            "appConfigurationDataReaderRoleId": "516239f1-63e1-4d78-a4de-a74fb236a071",
             "serviceBusDataSenderRoleId": "69a216fc-b8fb-44d8-bc22-1f3c2cd27a39",
-            "serviceBusDataReceiverRoleId": "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0"
+            "serviceBusDataReceiverRoleId": "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0",
+            "communicationEmailServiceOwnerRoleId": "09976791-48a7-449e-bb21-39d1a415f350"
           },
           "resources": {
             "keyVault": {
@@ -731,6 +863,23 @@
               "name": "[guid(resourceId('Microsoft.KeyVault/vaults', __bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('keyVaultSecretsUserRoleId'))]",
               "properties": {
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
+                "principalId": "[parameters('principalId')]",
+                "principalType": "ServicePrincipal"
+              }
+            },
+            "appConfiguration": {
+              "existing": true,
+              "type": "Microsoft.AppConfiguration/configurationStores",
+              "apiVersion": "2024-05-01",
+              "name": "[__bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "appConfigurationDataReaderRoleAssignment": {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.AppConfiguration/configurationStores', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.AppConfiguration/configurationStores', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('appConfigurationDataReaderRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('appConfigurationDataReaderRoleId'))]",
                 "principalId": "[parameters('principalId')]",
                 "principalType": "ServicePrincipal"
               }
@@ -760,6 +909,24 @@
               "name": "[guid(resourceId('Microsoft.ServiceBus/namespaces', __bicep.getServiceBusName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('serviceBusDataReceiverRoleId'))]",
               "properties": {
                 "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('serviceBusDataReceiverRoleId'))]",
+                "principalId": "[parameters('principalId')]",
+                "principalType": "ServicePrincipal"
+              }
+            },
+            "communicationService": {
+              "existing": true,
+              "type": "Microsoft.Communication/communicationServices",
+              "apiVersion": "2023-04-01",
+              "name": "[__bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "communicationEmailServiceOwnerRoleAssignment": {
+              "condition": "[equals(parameters('serviceType'), 'worker')]",
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Communication/communicationServices', __bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment')))]",
+              "name": "[guid(resourceId('Microsoft.Communication/communicationServices', __bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))), parameters('principalId'), variables('communicationEmailServiceOwnerRoleId'))]",
+              "properties": {
+                "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('communicationEmailServiceOwnerRoleId'))]",
                 "principalId": "[parameters('principalId')]",
                 "principalType": "ServicePrincipal"
               }
@@ -798,6 +965,12 @@
           "externalIngress": {
             "value": "[variables('services')[copyIndex()].externalIngress]"
           },
+          "enforceIpRestrictions": {
+            "value": "[parameters('enforceIpRestrictions')]"
+          },
+          "allowedIpRanges": {
+            "value": "[variables('allowedIpRanges')]"
+          },
           "managedIdentityId": {
             "value": "[reference(format('rbac[{0}]', copyIndex())).outputs.managedIdentityId.value]"
           },
@@ -816,6 +989,12 @@
           "keyVaultUrl": {
             "value": "[reference('keyVault').vaultUri]"
           },
+          "communicationEndpoint": {
+            "value": "[format('https://{0}', reference('communicationService').hostName)]"
+          },
+          "emailSenderAddress": {
+            "value": "[format('DoNotReply@{0}', reference('azureManagedDomain').fromSenderDomain)]"
+          },
           "apiServiceEnvironmentVariables": {
             "value": "[map(filter(variables('services'), lambda('service', and(equals(lambdaVariables('service').type, 'api'), not(lambdaVariables('service').externalIngress)))), lambda('service', createObject('name', __bicep.getApiServiceEnvironmentVariableName(lambdaVariables('service').name), 'value', __bicep.getInternalContainerAppUrl(parameters('projectName'), lambdaVariables('service').name, parameters('environment'), reference('containerAppEnvironment').defaultDomain))))]"
           },
@@ -831,7 +1010,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "15633843646107588608"
+              "templateHash": "15790245597306473282"
             }
           },
           "functions": [
@@ -975,6 +1154,23 @@
                 "description": "Whether the container app should have external ingress."
               }
             },
+            "enforceIpRestrictions": {
+              "type": "bool",
+              "defaultValue": false,
+              "metadata": {
+                "description": "Whether external ingress should only accept the allowed IP ranges."
+              }
+            },
+            "allowedIpRanges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "defaultValue": [],
+              "metadata": {
+                "description": "IP ranges in CIDR notation allowed to reach external ingress."
+              }
+            },
             "managedIdentityId": {
               "type": "string",
               "metadata": {
@@ -1011,6 +1207,18 @@
                 "description": "URL of the shared Key Vault."
               }
             },
+            "communicationEndpoint": {
+              "type": "string",
+              "metadata": {
+                "description": "Endpoint of the shared Communication Service."
+              }
+            },
+            "emailSenderAddress": {
+              "type": "string",
+              "metadata": {
+                "description": "Sender address used to send emails."
+              }
+            },
             "apiServiceEnvironmentVariables": {
               "type": "array",
               "items": {
@@ -1024,6 +1232,7 @@
                   }
                 }
               },
+              "defaultValue": [],
               "metadata": {
                 "description": "Internal addresses of API services in the Container Apps environment."
               }
@@ -1037,6 +1246,17 @@
             }
           },
           "variables": {
+            "copy": [
+              {
+                "name": "ipSecurityRestrictions",
+                "count": "[length(parameters('allowedIpRanges'))]",
+                "input": {
+                  "name": "[format('allow-{0}', copyIndex('ipSecurityRestrictions'))]",
+                  "ipAddressRange": "[parameters('allowedIpRanges')[copyIndex('ipSecurityRestrictions')]]",
+                  "action": "Allow"
+                }
+              }
+            ],
             "containerRegistryServer": "[format('{0}.azurecr.io', __bicep.getContainerRegistryName(subscription().id, parameters('projectName'), parameters('environment')))]",
             "serviceNameNormalized": "[toLower(parameters('serviceName'))]",
             "containerImage": "[format('{0}/{1}:{2}', variables('containerRegistryServer'), variables('serviceNameNormalized'), parameters('tag'))]"
@@ -1058,7 +1278,8 @@
                 "configuration": {
                   "ingress": {
                     "external": "[parameters('externalIngress')]",
-                    "targetPort": 8080
+                    "targetPort": 8080,
+                    "ipSecurityRestrictions": "[if(and(parameters('externalIngress'), parameters('enforceIpRestrictions')), variables('ipSecurityRestrictions'), null())]"
                   },
                   "registries": [
                     {
@@ -1078,7 +1299,7 @@
                     {
                       "image": "[variables('containerImage')]",
                       "name": "[__bicep.getContainerName(parameters('projectName'), parameters('serviceName'))]",
-                      "env": "[concat(createArray(createObject('name', 'Azure__ManagedIdentity__ClientId', 'value', parameters('managedIdentityClientId')), createObject('name', 'ApplicationInsights__ConnectionString', 'secretRef', 'appinsights-connection-string'), createObject('name', 'Messaging__ServiceBus__FullyQualifiedNamespace', 'value', parameters('serviceBusNamespace')), createObject('name', 'Secrets__KeyVault__Url', 'value', parameters('keyVaultUrl'))), parameters('apiServiceEnvironmentVariables'))]",
+                      "env": "[concat(createArray(createObject('name', 'Azure__ManagedIdentity__ClientId', 'value', parameters('managedIdentityClientId')), createObject('name', 'ApplicationInsights__ConnectionString', 'secretRef', 'appinsights-connection-string'), createObject('name', 'Messaging__ServiceBus__FullyQualifiedNamespace', 'value', parameters('serviceBusNamespace')), createObject('name', 'Secrets__KeyVault__Url', 'value', parameters('keyVaultUrl')), createObject('name', 'Communication__Email__Endpoint', 'value', parameters('communicationEndpoint')), createObject('name', 'Communication__Email__SenderAddress', 'value', parameters('emailSenderAddress'))), parameters('apiServiceEnvironmentVariables'))]",
                       "resources": {
                         "cpu": 1,
                         "memory": "2Gi"
@@ -1097,6 +1318,8 @@
       },
       "dependsOn": [
         "applicationInsights",
+        "azureManagedDomain",
+        "communicationService",
         "containerAppEnvironment",
         "keyVault",
         "[format('rbac[{0}]', copyIndex())]",
