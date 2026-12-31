@@ -38,29 +38,13 @@ public class AddGatewayAiHttpTests
     }
 
     [Fact]
-    public void AddGatewayAiHttp_ValidSection_BindsPromptEndpoint()
-    {
-        // Arrange
-        var services = new ServiceCollection();
-        var configuration = BuildValidConfiguration(promptEndpoint: "v1/prompt");
-
-        // Act
-        _ = services.AddGatewayAiHttp(configuration);
-        var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiHttpOptions>>().Value;
-
-        // Assert
-        Assert.Equal("v1/prompt", options.PromptEndpoint);
-    }
-
-    [Fact]
-    public void AddGatewayAiHttp_SharedServiceUrlOverride_UsesOverrideAndKeepsPromptEndpoint()
+    public void AddGatewayAiHttp_SharedServiceUrlOverride_UsesOverride()
     {
         var services = new ServiceCollection();
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Services:Ai:BaseUrl"] = "https://default.example.com/",
-                ["Services:Ai:PromptEndpoint"] = "api/prompt"
+                ["Services:Ai:BaseUrl"] = "https://default.example.com/"
             })
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -72,7 +56,6 @@ public class AddGatewayAiHttpTests
         var options = services.BuildServiceProvider().GetRequiredService<IOptions<AiHttpOptions>>().Value;
 
         Assert.Equal("https://internal.example.com/", options.BaseUrl);
-        Assert.Equal("api/prompt", options.PromptEndpoint);
     }
 
     [Fact]
@@ -100,25 +83,10 @@ public class AddGatewayAiHttpTests
         _ = Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData(" ")]
-    public void AddGatewayAiHttp_BlankPromptEndpoint_ThrowsInvalidOperationException(string? promptEndpoint)
-    {
-        // Arrange
-        var services = new ServiceCollection();
-        var configuration = BuildValidConfiguration(promptEndpoint: promptEndpoint);
-
-        // Act & Assert
-        _ = Assert.Throws<InvalidOperationException>(() => services.AddGatewayAiHttp(configuration));
-    }
-
-    private static IConfiguration BuildValidConfiguration(string? baseUrl = "https://ai.example.com/", string? promptEndpoint = "prompt") =>
+    private static IConfiguration BuildValidConfiguration(string? baseUrl = "https://ai.example.com/") =>
         BuildConfiguration(new Dictionary<string, string?>
         {
-            ["Services:Ai:BaseUrl"] = baseUrl,
-            ["Services:Ai:PromptEndpoint"] = promptEndpoint
+            ["Services:Ai:BaseUrl"] = baseUrl
         });
 
     private static IConfiguration BuildConfiguration(Dictionary<string, string?> values) =>

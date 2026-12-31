@@ -1,12 +1,21 @@
 using Contracts.Ai;
 using Contracts.Ai.Enums;
 using Infrastructure.Abstractions;
+using Microsoft.AspNetCore.Mvc;
 using Sut = Api.Controllers.PromptController;
 
 namespace Api.UnitTests.Controllers.PromptControllerTests;
 
 public class PostPromptTests
 {
+    [Fact]
+    public void PromptController_Route_MatchesExistingPromptEndpoint()
+    {
+        var route = Assert.Single(typeof(Sut).GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>());
+
+        Assert.Equal("api/prompt", route.Template);
+    }
+
     [Fact]
     public async Task PostPrompt_ValidRequest_ReturnsOkResult()
     {

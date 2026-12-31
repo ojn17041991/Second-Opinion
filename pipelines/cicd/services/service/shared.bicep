@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-import { getKeyVaultName, getServiceBusName, getCommunicationServiceName } from '../../../helpers/naming.bicep'
+import { getKeyVaultName, getAppConfigurationName, getServiceBusName, getCommunicationServiceName } from '../../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -20,6 +20,9 @@ param serviceType string
 @description('Role definition ID for Key Vault Secrets User.')
 var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6'
 
+@description('Role definition ID for App Configuration Data Reader.')
+var appConfigurationDataReaderRoleId = '516239f1-63e1-4d78-a4de-a74fb236a071'
+
 @description('Role definition ID for Service Bus Data Sender.')
 var serviceBusDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
 
@@ -38,6 +41,20 @@ resource keyVaultSecretsUserRoleAssignment 'Microsoft.Authorization/roleAssignme
   scope: keyVault
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', keyVaultSecretsUserRoleId)
+    principalId: principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource appConfiguration 'Microsoft.AppConfiguration/configurationStores@2024-05-01' existing = {
+  name: getAppConfigurationName(subscription().id, projectName, environment)
+}
+
+resource appConfigurationDataReaderRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(appConfiguration.id, principalId, appConfigurationDataReaderRoleId)
+  scope: appConfiguration
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', appConfigurationDataReaderRoleId)
     principalId: principalId
     principalType: 'ServicePrincipal'
   }

@@ -2,7 +2,10 @@ namespace Infrastructure.Options;
 
 public class AiServiceBusOptions
 {
-    public const string SectionName = "Ai:Messaging:ServiceBus";
+    /// <summary>
+    /// The configuration section for API Service Bus routing.
+    /// </summary>
+    public const string SectionName = "Api:ServiceBus";
 
     public string TopicName { get; set; } = string.Empty;
 }

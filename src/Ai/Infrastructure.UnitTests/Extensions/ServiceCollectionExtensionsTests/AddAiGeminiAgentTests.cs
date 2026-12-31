@@ -49,9 +49,9 @@ public class AddAiGeminiAgentTests
     }
 
     [Theory]
-    [InlineData("Ai:Agents:Gemini:BaseUrl")]
-    [InlineData("Ai:Agents:Gemini:Model")]
-    [InlineData("Ai:Agents:Gemini:ApiKey")]
+    [InlineData("Agents:Gemini:BaseUrl")]
+    [InlineData("Agents:Gemini:Model")]
+    [InlineData("Agents:Gemini:ApiKey")]
     public void AddAiGeminiAgent_BlankRequiredValue_ThrowsInvalidOperationException(string blankKey)
     {
         // Arrange
@@ -68,8 +68,8 @@ public class AddAiGeminiAgentTests
 
     private static Dictionary<string, string?> BuildValidValues() => new()
     {
-        ["Ai:Agents:Gemini:BaseUrl"] = "https://gemini.example.com/",
-        ["Ai:Agents:Gemini:Model"] = "gemini-test",
-        ["Ai:Agents:Gemini:ApiKey"] = "gemini-key"
+        ["Agents:Gemini:BaseUrl"] = "https://gemini.example.com/",
+        ["Agents:Gemini:Model"] = "gemini-test",
+        ["Agents:Gemini:ApiKey"] = "gemini-key"
     };
 }

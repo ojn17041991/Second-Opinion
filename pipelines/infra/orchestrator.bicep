@@ -44,6 +44,18 @@ module keyvault 'resources/keyvault/keyvault.bicep' = if (shared) {
   ]
 }
 
+module appConfiguration 'resources/appconfiguration/appconfiguration.bicep' = if (shared) {
+  name: 'infra-appconfiguration'
+  scope: resourceGroup(getSharedName(projectName, environment))
+  params: {
+    environment: environment
+    projectName: projectName
+  }
+  dependsOn: [
+    resourceGroups
+  ]
+}
+
 module servicebus 'resources/servicebus/servicebus.bicep' = if (shared) {
   name: 'infra-servicebus'
   scope: resourceGroup(getSharedName(projectName, environment))
@@ -105,10 +117,24 @@ module admin 'rbac/admin.bicep' = if (shared) {
   dependsOn: [
     servicebus
     keyvault
+    appConfiguration
     communication
   ]
 }
 
+module deployment 'rbac/deployment.bicep' = if (shared && environment != 'dev' && deployer().objectId != adminPrincipalId) {
+  name: 'infra-deployment'
+  scope: resourceGroup(getSharedName(projectName, environment))
+  params: {
+    environment: environment
+    projectName: projectName
+  }
+  dependsOn: [
+    appConfiguration
+  ]
+}
+
+output appConfigurationEndpoint string? = shared ? appConfiguration!.outputs.endpoint : null
 output logAnalyticsWorkspaceId string? = appsAndMonitoring ? monitor!.outputs.logAnalyticsWorkspaceId : null
 output containerAppEnvironmentId string? = appsAndMonitoring ? apps!.outputs.containerAppEnvironmentId : null
 output containerRegistryName string? = appsAndMonitoring ? apps!.outputs.containerRegistryName : null

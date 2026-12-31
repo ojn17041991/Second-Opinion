@@ -34,6 +34,10 @@ func getKeyVaultName(subscriptionId string, projectName string, environment stri
   'kv-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
 
 @export()
+func getAppConfigurationName(subscriptionId string, projectName string, environment string) string =>
+  'ac-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
+
+@export()
 func getEmailServiceName(subscriptionId string, projectName string, environment string) string =>
   'ecs-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
 
