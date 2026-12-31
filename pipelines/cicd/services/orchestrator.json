@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "3275408263193155045"
+      "templateHash": "9402200185774851564"
     }
   },
   "functions": [
@@ -23,6 +23,31 @@
           "output": {
             "type": "string",
             "value": "[format('Services__{0}__BaseUrl', parameters('serviceName'))]"
+          },
+          "metadata": {
+            "__bicep_imported_from!": {
+              "sourceTemplate": "../../helpers/naming.bicep"
+            }
+          }
+        },
+        "getAppConfigurationName": {
+          "parameters": [
+            {
+              "type": "string",
+              "name": "subscriptionId"
+            },
+            {
+              "type": "string",
+              "name": "projectName"
+            },
+            {
+              "type": "string",
+              "name": "environment"
+            }
+          ],
+          "output": {
+            "type": "string",
+            "value": "[format('ac-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
           },
           "metadata": {
             "__bicep_imported_from!": {
@@ -72,31 +97,6 @@
             }
           }
         },
-        "getCommunicationServiceName": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "subscriptionId"
-            },
-            {
-              "type": "string",
-              "name": "projectName"
-            },
-            {
-              "type": "string",
-              "name": "environment"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('acs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
         "getContainerAppEnvironmentName": {
           "parameters": [
             {
@@ -111,31 +111,6 @@
           "output": {
             "type": "string",
             "value": "[format('cae-{0}-{1}', parameters('projectName'), parameters('environment'))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
-        "getEmailServiceName": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "subscriptionId"
-            },
-            {
-              "type": "string",
-              "name": "projectName"
-            },
-            {
-              "type": "string",
-              "name": "environment"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('ecs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
           },
           "metadata": {
             "__bicep_imported_from!": {
@@ -172,31 +147,6 @@
             }
           }
         },
-        "getKeyVaultName": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "subscriptionId"
-            },
-            {
-              "type": "string",
-              "name": "projectName"
-            },
-            {
-              "type": "string",
-              "name": "environment"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('kv-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
         "getMonitorName": {
           "parameters": [
             {
@@ -211,31 +161,6 @@
           "output": {
             "type": "string",
             "value": "[format('rg-{0}-monitor-{1}', parameters('projectName'), parameters('environment'))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
-        "getServiceBusNamespace": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "subscriptionId"
-            },
-            {
-              "type": "string",
-              "name": "projectName"
-            },
-            {
-              "type": "string",
-              "name": "environment"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('{0}.servicebus.windows.net', _1.getServiceBusName(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
           },
           "metadata": {
             "__bicep_imported_from!": {
@@ -287,31 +212,6 @@
           "output": {
             "type": "string",
             "value": "[format('ca-{0}-{1}-{2}', parameters('projectName'), toLower(parameters('serviceName')), parameters('environment'))]"
-          },
-          "metadata": {
-            "__bicep_imported_from!": {
-              "sourceTemplate": "../../helpers/naming.bicep"
-            }
-          }
-        },
-        "getServiceBusName": {
-          "parameters": [
-            {
-              "type": "string",
-              "name": "subscriptionId"
-            },
-            {
-              "type": "string",
-              "name": "projectName"
-            },
-            {
-              "type": "string",
-              "name": "environment"
-            }
-          ],
-          "output": {
-            "type": "string",
-            "value": "[format('sb-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
           },
           "metadata": {
             "__bicep_imported_from!": {
@@ -396,33 +296,12 @@
       "resourceGroup": "[__bicep.getAppsName(parameters('projectName'), parameters('environment'))]",
       "name": "[__bicep.getContainerAppEnvironmentName(parameters('projectName'), parameters('environment'))]"
     },
-    "communicationService": {
+    "appConfiguration": {
       "existing": true,
-      "type": "Microsoft.Communication/communicationServices",
-      "apiVersion": "2023-04-01",
+      "type": "Microsoft.AppConfiguration/configurationStores",
+      "apiVersion": "2024-05-01",
       "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
-      "name": "[__bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
-    },
-    "emailService": {
-      "existing": true,
-      "type": "Microsoft.Communication/emailServices",
-      "apiVersion": "2023-04-01",
-      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
-      "name": "[__bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
-    },
-    "azureManagedDomain": {
-      "existing": true,
-      "type": "Microsoft.Communication/emailServices/domains",
-      "apiVersion": "2023-04-01",
-      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
-      "name": "[format('{0}/{1}', __bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment')), 'AzureManagedDomain')]"
-    },
-    "keyVault": {
-      "existing": true,
-      "type": "Microsoft.KeyVault/vaults",
-      "apiVersion": "2023-07-01",
-      "resourceGroup": "[__bicep.getSharedName(parameters('projectName'), parameters('environment'))]",
-      "name": "[__bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))]"
+      "name": "[__bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment'))]"
     },
     "applicationInsights": {
       "existing": true,
@@ -665,7 +544,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "9749973219454058878"
+              "templateHash": "2662501671953960908"
             }
           },
           "functions": [
@@ -689,7 +568,7 @@
                   ],
                   "output": {
                     "type": "string",
-                    "value": "[format('appcs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                    "value": "[format('ac-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
                   },
                   "metadata": {
                     "__bicep_imported_from!": {
@@ -983,17 +862,8 @@
           "applicationInsightsConnectionString": {
             "value": "[reference('applicationInsights').ConnectionString]"
           },
-          "serviceBusNamespace": {
-            "value": "[__bicep.getServiceBusNamespace(subscription().id, parameters('projectName'), parameters('environment'))]"
-          },
-          "keyVaultUrl": {
-            "value": "[reference('keyVault').vaultUri]"
-          },
-          "communicationEndpoint": {
-            "value": "[format('https://{0}', reference('communicationService').hostName)]"
-          },
-          "emailSenderAddress": {
-            "value": "[format('DoNotReply@{0}', reference('azureManagedDomain').fromSenderDomain)]"
+          "appConfigurationEndpoint": {
+            "value": "[reference('appConfiguration').endpoint]"
           },
           "apiServiceEnvironmentVariables": {
             "value": "[map(filter(variables('services'), lambda('service', and(equals(lambdaVariables('service').type, 'api'), not(lambdaVariables('service').externalIngress)))), lambda('service', createObject('name', __bicep.getApiServiceEnvironmentVariableName(lambdaVariables('service').name), 'value', __bicep.getInternalContainerAppUrl(parameters('projectName'), lambdaVariables('service').name, parameters('environment'), reference('containerAppEnvironment').defaultDomain))))]"
@@ -1010,7 +880,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "15790245597306473282"
+              "templateHash": "3716907794010643224"
             }
           },
           "functions": [
@@ -1195,28 +1065,10 @@
                 "description": "Connection string of the shared Application Insights component."
               }
             },
-            "serviceBusNamespace": {
+            "appConfigurationEndpoint": {
               "type": "string",
               "metadata": {
-                "description": "Fully qualified namespace of the shared Service Bus."
-              }
-            },
-            "keyVaultUrl": {
-              "type": "string",
-              "metadata": {
-                "description": "URL of the shared Key Vault."
-              }
-            },
-            "communicationEndpoint": {
-              "type": "string",
-              "metadata": {
-                "description": "Endpoint of the shared Communication Service."
-              }
-            },
-            "emailSenderAddress": {
-              "type": "string",
-              "metadata": {
-                "description": "Sender address used to send emails."
+                "description": "Endpoint of the shared App Configuration store."
               }
             },
             "apiServiceEnvironmentVariables": {
@@ -1299,7 +1151,7 @@
                     {
                       "image": "[variables('containerImage')]",
                       "name": "[__bicep.getContainerName(parameters('projectName'), parameters('serviceName'))]",
-                      "env": "[concat(createArray(createObject('name', 'Azure__ManagedIdentity__ClientId', 'value', parameters('managedIdentityClientId')), createObject('name', 'ApplicationInsights__ConnectionString', 'secretRef', 'appinsights-connection-string'), createObject('name', 'Messaging__ServiceBus__FullyQualifiedNamespace', 'value', parameters('serviceBusNamespace')), createObject('name', 'Secrets__KeyVault__Url', 'value', parameters('keyVaultUrl')), createObject('name', 'Communication__Email__Endpoint', 'value', parameters('communicationEndpoint')), createObject('name', 'Communication__Email__SenderAddress', 'value', parameters('emailSenderAddress'))), parameters('apiServiceEnvironmentVariables'))]",
+                      "env": "[concat(createArray(createObject('name', 'Azure__ManagedIdentity__ClientId', 'value', parameters('managedIdentityClientId')), createObject('name', 'ApplicationInsights__ConnectionString', 'secretRef', 'appinsights-connection-string'), createObject('name', 'AppConfiguration__Endpoint', 'value', parameters('appConfigurationEndpoint'))), parameters('apiServiceEnvironmentVariables'))]",
                       "resources": {
                         "cpu": 1,
                         "memory": "2Gi"
@@ -1317,11 +1169,9 @@
         }
       },
       "dependsOn": [
+        "appConfiguration",
         "applicationInsights",
-        "azureManagedDomain",
-        "communicationService",
         "containerAppEnvironment",
-        "keyVault",
         "[format('rbac[{0}]', copyIndex())]",
         "[format('rbac[{0}]', copyIndex())]",
         "[format('shared[{0}]', copyIndex())]"
