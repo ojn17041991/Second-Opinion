@@ -56,3 +56,6 @@ resource communicationService 'Microsoft.Communication/communicationServices@202
     ]
   }
 }
+
+output endpoint string = 'https://${communicationService.properties.hostName}'
+output senderAddress string = '${senderUsername}@${azureManagedDomain.properties.fromSenderDomain}'

@@ -38,6 +38,10 @@ func getAppConfigurationName(subscriptionId string, projectName string, environm
   'ac-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
 
 @export()
+func getAppConfigurationKeyValueName(key string) string =>
+  replace(replace(uriComponent(key), '~', '~7E'), '%', '~')
+
+@export()
 func getEmailServiceName(subscriptionId string, projectName string, environment string) string =>
   'ecs-${projectName}-${environment}-${getUniqueSuffix(subscriptionId, projectName, environment)}'
 

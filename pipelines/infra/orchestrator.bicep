@@ -134,6 +134,24 @@ module deployment 'rbac/deployment.bicep' = if (shared && environment != 'dev' &
   ]
 }
 
+module appConfigurationSettings 'resources/appconfiguration/settings.bicep' = if (shared) {
+  name: 'infra-appconfiguration-settings'
+  scope: resourceGroup(getSharedName(projectName, environment))
+  params: {
+    environment: environment
+    projectName: projectName
+    communicationEndpoint: communication!.outputs.endpoint
+    communicationSenderAddress: communication!.outputs.senderAddress
+  }
+  dependsOn: [
+    appConfiguration
+    keyvault
+    servicebus
+    admin
+    deployment
+  ]
+}
+
 output appConfigurationEndpoint string? = shared ? appConfiguration!.outputs.endpoint : null
 output logAnalyticsWorkspaceId string? = appsAndMonitoring ? monitor!.outputs.logAnalyticsWorkspaceId : null
 output containerAppEnvironmentId string? = appsAndMonitoring ? apps!.outputs.containerAppEnvironmentId : null
