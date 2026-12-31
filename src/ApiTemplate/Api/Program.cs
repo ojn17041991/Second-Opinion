@@ -1,10 +1,10 @@
 using Azure.Core;
 using Azure.Identity;
+using Configuration.AppConfiguration.Extensions;
 using Exceptions.Extensions;
 using Messaging.Http.Extensions;
 using Messaging.ServiceBus.Extensions;
 using Scalar.AspNetCore;
-using Secrets.KeyVault.Extensions;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,11 +37,11 @@ builder.Services
         )
     );
 
+builder.Services.AddAppConfiguration(builder.Configuration, credential);
 builder.Services.AddExceptionHandling();
 builder.Services.AddMessagingHttp();
 builder.Services.AddMessagingServiceBus(builder.Configuration, credential);
 builder.Services.AddOpenApi();
-builder.Services.AddSecretsKeyVault(builder.Configuration, credential);
 
 var app = builder.Build();
 

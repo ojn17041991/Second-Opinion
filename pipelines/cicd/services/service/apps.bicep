@@ -35,17 +35,8 @@ param containerAppEnvironmentId string
 @description('Connection string of the shared Application Insights component.')
 param applicationInsightsConnectionString string
 
-@description('Fully qualified namespace of the shared Service Bus.')
-param serviceBusNamespace string
-
-@description('URL of the shared Key Vault.')
-param keyVaultUrl string
-
-@description('Endpoint of the shared Communication Service.')
-param communicationEndpoint string
-
-@description('Sender address used to send emails.')
-param emailSenderAddress string
+@description('Endpoint of the shared App Configuration store.')
+param appConfigurationEndpoint string
 
 @description('Internal addresses of API services in the Container Apps environment.')
 param apiServiceEnvironmentVariables {
@@ -118,20 +109,8 @@ resource ca 'Microsoft.App/containerApps@2024-03-01' = {
               secretRef: 'appinsights-connection-string'
             }
             {
-              name: 'Messaging__ServiceBus__FullyQualifiedNamespace'
-              value: serviceBusNamespace
-            }
-            {
-              name: 'Secrets__KeyVault__Url'
-              value: keyVaultUrl
-            }
-            {
-              name: 'Communication__Email__Endpoint'
-              value: communicationEndpoint
-            }
-            {
-              name: 'Communication__Email__SenderAddress'
-              value: emailSenderAddress
+              name: 'AppConfiguration__Endpoint'
+              value: appConfigurationEndpoint
             }
           ], apiServiceEnvironmentVariables)
           resources: {

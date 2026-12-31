@@ -1,6 +1,6 @@
 targetScope = 'subscription'
 
-import { getAppsName, getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getServiceBusNamespace, getKeyVaultName, getCommunicationServiceName, getEmailServiceName } from '../../helpers/naming.bicep'
+import { getAppsName, getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getAppConfigurationName } from '../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -32,23 +32,8 @@ resource containerAppEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' 
   scope: resourceGroup(getAppsName(projectName, environment))
 }
 
-resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' existing = {
-  name: getCommunicationServiceName(subscription().id, projectName, environment)
-  scope: resourceGroup(getSharedName(projectName, environment))
-}
-
-resource emailService 'Microsoft.Communication/emailServices@2023-04-01' existing = {
-  name: getEmailServiceName(subscription().id, projectName, environment)
-  scope: resourceGroup(getSharedName(projectName, environment))
-}
-
-resource azureManagedDomain 'Microsoft.Communication/emailServices/domains@2023-04-01' existing = {
-  parent: emailService
-  name: 'AzureManagedDomain'
-}
-
-resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
-  name: getKeyVaultName(subscription().id, projectName, environment)
+resource appConfiguration 'Microsoft.AppConfiguration/configurationStores@2024-05-01' existing = {
+  name: getAppConfigurationName(subscription().id, projectName, environment)
   scope: resourceGroup(getSharedName(projectName, environment))
 }
 
@@ -92,10 +77,7 @@ module apps './service/apps.bicep' = [for (service, i) in services: {
     managedIdentityClientId: rbac[i].outputs.managedIdentityClientId
     containerAppEnvironmentId: containerAppEnvironment.id
     applicationInsightsConnectionString: applicationInsights.properties.ConnectionString
-    serviceBusNamespace: getServiceBusNamespace(subscription().id, projectName, environment)
-    keyVaultUrl: keyVault.properties.vaultUri
-    communicationEndpoint: 'https://${communicationService.properties.hostName}'
-    emailSenderAddress: 'DoNotReply@${azureManagedDomain.properties.fromSenderDomain}'
+    appConfigurationEndpoint: appConfiguration.properties.endpoint
     apiServiceEnvironmentVariables: apiServiceEnvironmentVariables
     tag: tag
   }
