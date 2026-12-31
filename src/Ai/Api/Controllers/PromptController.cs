@@ -4,7 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
 {
-    [Route("api/[controller]")]
+    /// <summary>
+    /// Handles prompt requests for the AI service.
+    /// </summary>
+    /// <param name="orchestrator">The orchestrator used to process prompt requests.</param>
+    [Route(AiEndpoints.Prompt)]
     [ApiController]
     public class PromptController(IAiPromptOrchestrator orchestrator) : ControllerBase
     {

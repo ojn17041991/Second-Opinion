@@ -10,7 +10,7 @@ namespace Infrastructure.Ai.Implementations
     /// Sends prompt requests to the AI service over HTTP.
     /// </summary>
     /// <param name="httpMessageSender">The sender used to make the HTTP request.</param>
-    /// <param name="options">The options containing the AI service base URL and prompt endpoint.</param>
+    /// <param name="options">The options containing the AI service base URL.</param>
     public class AiHttpSender(
         IHttpMessageSender httpMessageSender,
         IOptions<AiHttpOptions> options
@@ -22,7 +22,7 @@ namespace Infrastructure.Ai.Implementations
             return await httpMessageSender.SendAsync<PromptRequest, PromptResponse>(
                 HttpMethod.Post,
                 new Uri(options.Value.BaseUrl),
-                options.Value.PromptEndpoint,
+                AiEndpoints.Prompt,
                 request,
                 cancellationToken
             );

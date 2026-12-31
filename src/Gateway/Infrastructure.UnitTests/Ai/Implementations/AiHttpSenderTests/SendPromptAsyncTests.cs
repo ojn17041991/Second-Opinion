@@ -10,7 +10,6 @@ namespace Infrastructure.UnitTests.Ai.Implementations.AiHttpSenderTests;
 public class SendPromptAsyncTests
 {
     private const string BaseUrl = "https://ai.example.com/";
-    private const string PromptEndpoint = "v1/prompt";
 
     [Fact]
     public async Task SendPromptAsync_ValidRequest_UsesPostMethod()
@@ -41,7 +40,7 @@ public class SendPromptAsyncTests
     }
 
     [Fact]
-    public async Task SendPromptAsync_ValidRequest_UsesPromptEndpointAsRoute()
+    public async Task SendPromptAsync_ValidRequest_UsesContractPromptRoute()
     {
         // Arrange
         var fake = new FakeHttpMessageSender();
@@ -51,7 +50,7 @@ public class SendPromptAsyncTests
         _ = await sender.SendPromptAsync(BuildRequest());
 
         // Assert
-        Assert.Equal(PromptEndpoint, fake.Route);
+        Assert.Equal(AiEndpoints.Prompt, fake.Route);
     }
 
     [Fact]
@@ -100,7 +99,7 @@ public class SendPromptAsyncTests
     }
 
     private static Sut BuildSender(FakeHttpMessageSender fake) =>
-        new(fake, Options.Create(new AiHttpOptions { BaseUrl = BaseUrl, PromptEndpoint = PromptEndpoint }));
+        new(fake, Options.Create(new AiHttpOptions { BaseUrl = BaseUrl }));
 
     private static PromptRequest BuildRequest() =>
         new() { Prompt = "Hello", Models = [] };
