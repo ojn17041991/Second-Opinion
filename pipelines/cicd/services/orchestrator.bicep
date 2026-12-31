@@ -1,6 +1,6 @@
 targetScope = 'subscription'
 
-import { getAppsName, getContainerAppEnvironmentName, getApiServiceEnvironmentVariableName, getInternalContainerAppUrl, getApplicationInsightsName, getMonitorName, getSharedName, getAppConfigurationName } from '../../helpers/naming.bicep'
+import { getAppsName, getContainerAppEnvironmentName, getApplicationInsightsName, getMonitorName, getSharedName, getAppConfigurationName } from '../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -21,11 +21,9 @@ var services = json(loadTextContent('../services.json')).services
 
 @description('IP ranges in CIDR notation allowed to reach external ingress, loaded from ips.json file.')
 var allowedIpRanges = json(loadTextContent('../ips.json')).allowedIpRanges
-@description('Internal addresses of API services in the Container Apps environment.')
-var apiServiceEnvironmentVariables = map(filter(services, service => service.type == 'api' && !service.externalIngress), service => {
-  name: getApiServiceEnvironmentVariableName(service.name)
-  value: getInternalContainerAppUrl(projectName, service.name, environment, containerAppEnvironment.properties.defaultDomain)
-})
+
+@description('Internal API service names whose base URLs are published to App Configuration.')
+var internalApiServiceNames = map(filter(services, service => service.type == 'api' && !service.externalIngress), service => service.name)
 
 resource containerAppEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: getContainerAppEnvironmentName(projectName, environment)
@@ -63,6 +61,17 @@ module shared './service/shared.bicep' = [for (service, i) in services: {
   }
 }]
 
+module appConfigurationSettings './service/appconfiguration.bicep' = {
+  name: 'cicd-appconfiguration'
+  scope: resourceGroup(getSharedName(projectName, environment))
+  params: {
+    environment: environment
+    projectName: projectName
+    serviceNames: internalApiServiceNames
+    containerAppEnvironmentDefaultDomain: containerAppEnvironment.properties.defaultDomain
+  }
+}
+
 module apps './service/apps.bicep' = [for (service, i) in services: {
   name: 'cicd-apps-${service.name}'
   scope: resourceGroup(getAppsName(projectName, environment))
@@ -78,11 +87,11 @@ module apps './service/apps.bicep' = [for (service, i) in services: {
     containerAppEnvironmentId: containerAppEnvironment.id
     applicationInsightsConnectionString: applicationInsights.properties.ConnectionString
     appConfigurationEndpoint: appConfiguration.properties.endpoint
-    apiServiceEnvironmentVariables: apiServiceEnvironmentVariables
     tag: tag
   }
   dependsOn: [
     shared[i]
+    appConfigurationSettings
   ]
 }]
 
