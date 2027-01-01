@@ -1,6 +1,7 @@
 targetScope = 'resourceGroup'
 
 import { getEmailServiceName, getCommunicationServiceName } from '../../../helpers/naming.bicep'
+import { azureManagedDomainName, senderUsername } from '../../../helpers/constants.bicep'
 
 @allowed(['dev', 'pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -12,12 +13,6 @@ param projectName string
 
 @description('Data residency location for Communication Services and Email resources.')
 param dataLocation string = 'UK'
-
-@description('Name of the Azure-managed email domain (*.azurecomm.net). Fixed by the service.')
-var azureManagedDomainName = 'AzureManagedDomain'
-
-@description('Sender username used for outgoing email.')
-var senderUsername = 'DoNotReply'
 
 resource emailService 'Microsoft.Communication/emailServices@2023-04-01' = {
   name: getEmailServiceName(subscription().id, projectName, environment)

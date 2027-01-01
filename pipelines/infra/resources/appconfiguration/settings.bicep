@@ -1,6 +1,7 @@
 targetScope = 'resourceGroup'
 
-import { getAppConfigurationName, getAppConfigurationKeyValueName, getKeyVaultName, getServiceBusNamespace } from '../../../helpers/naming.bicep'
+import { getAppConfigurationName, getAppConfigurationKeyValueName, getCommunicationServiceName, getEmailServiceName, getKeyVaultName, getServiceBusNamespace } from '../../../helpers/naming.bicep'
+import { azureManagedDomainName, senderUsername } from '../../../helpers/constants.bicep'
 
 @allowed(['dev', 'pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -10,17 +11,24 @@ param environment string
 @description('Project name, shortened for resource naming.')
 param projectName string
 
-@description('Endpoint of the shared Communication Service.')
-param communicationEndpoint string
-
-@description('Sender address for the shared Communication Service.')
-param communicationSenderAddress string
-
 @description('Content type used to mark App Configuration values as Key Vault references.')
 var keyVaultReferenceContentType = 'application/vnd.microsoft.appconfig.keyvaultref+json;charset=utf-8'
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: getKeyVaultName(subscription().id, projectName, environment)
+}
+
+resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' existing = {
+  name: getCommunicationServiceName(subscription().id, projectName, environment)
+}
+
+resource emailService 'Microsoft.Communication/emailServices@2023-04-01' existing = {
+  name: getEmailServiceName(subscription().id, projectName, environment)
+}
+
+resource azureManagedDomain 'Microsoft.Communication/emailServices/domains@2023-04-01' existing = {
+  parent: emailService
+  name: azureManagedDomainName
 }
 
 @description('Shared App Configuration settings. Secret entries reference Key Vault without storing secret contents.')
@@ -95,16 +103,6 @@ var settings = [
     value: '30'
     source: 'value'
   }
-  {
-    key: 'Communication:Email:Endpoint'
-    value: communicationEndpoint
-    source: 'value'
-  }
-  {
-    key: 'Communication:Email:SenderAddress'
-    value: communicationSenderAddress
-    source: 'value'
-  }
 ]
 
 resource appConfiguration 'Microsoft.AppConfiguration/configurationStores@2024-05-01' existing = {
@@ -119,3 +117,19 @@ resource keyValues 'Microsoft.AppConfiguration/configurationStores/keyValues@202
     contentType: setting.source == 'secret' ? keyVaultReferenceContentType : null
   }
 }]
+
+resource communicationEndpointKeyValue 'Microsoft.AppConfiguration/configurationStores/keyValues@2024-05-01' = {
+  parent: appConfiguration
+  name: getAppConfigurationKeyValueName('Communication:Email:Endpoint')
+  properties: {
+    value: 'https://${communicationService.properties.hostName}'
+  }
+}
+
+resource communicationSenderAddressKeyValue 'Microsoft.AppConfiguration/configurationStores/keyValues@2024-05-01' = {
+  parent: appConfiguration
+  name: getAppConfigurationKeyValueName('Communication:Email:SenderAddress')
+  properties: {
+    value: '${senderUsername}@${azureManagedDomain.properties.fromSenderDomain}'
+  }
+}
