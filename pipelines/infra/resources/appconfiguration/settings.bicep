@@ -1,7 +1,7 @@
 targetScope = 'resourceGroup'
 
 import { getAppConfigurationName, getAppConfigurationKeyValueName, getCommunicationServiceName, getEmailServiceName, getKeyVaultName, getServiceBusNamespace } from '../../../helpers/naming.bicep'
-import { azureManagedDomainName, senderUsername } from '../../../helpers/constants.bicep'
+import { azureManagedDomainName, senderUsername, keyVaultReferenceContentType, anthropicBaseUrl, geminiBaseUrl } from '../../../helpers/constants.bicep'
 
 @allowed(['dev', 'pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -10,9 +10,6 @@ param environment string
 @allowed(['so'])
 @description('Project name, shortened for resource naming.')
 param projectName string
-
-@description('Content type used to mark App Configuration values as Key Vault references.')
-var keyVaultReferenceContentType = 'application/vnd.microsoft.appconfig.keyvaultref+json;charset=utf-8'
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: getKeyVaultName(subscription().id, projectName, environment)
@@ -60,7 +57,7 @@ var settings = [
   }
   {
     key: 'Agents:Claude:BaseUrl'
-    value: 'https://api.anthropic.com/'
+    value: anthropicBaseUrl
     source: 'value'
   }
   {
@@ -80,7 +77,7 @@ var settings = [
   }
   {
     key: 'Agents:Gemini:BaseUrl'
-    value: 'https://generativelanguage.googleapis.com/'
+    value: geminiBaseUrl
     source: 'value'
   }
   {

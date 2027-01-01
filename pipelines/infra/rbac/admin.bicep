@@ -1,6 +1,7 @@
 targetScope = 'resourceGroup'
 
 import { getKeyVaultName, getAppConfigurationName, getServiceBusName, getCommunicationServiceName } from '../../helpers/naming.bicep'
+import { secretsOfficerRoleId, appConfigurationDataOwnerRoleId, communicationEmailServiceOwnerRoleId } from '../../helpers/constants.bicep'
 
 @allowed(['dev', 'pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -15,15 +16,6 @@ param adminPrincipalId string
 
 @description('Array of role assignments for admin access to shared resources.')
 param serviceBusAdminAssignments array
-
-@description('Role definition ID for Key Vault Secrets Officer.')
-var secretsOfficerRoleId = 'b86a8fe4-44ce-4948-aee5-eccb2c155cd7'
-
-@description('Role definition ID for App Configuration Data Owner.')
-var appConfigurationDataOwnerRoleId = '5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b'
-
-@description('Role definition ID for Communication and Email Service Owner.')
-var communicationEmailServiceOwnerRoleId = '09976791-48a7-449e-bb21-39d1a415f350'
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: getKeyVaultName(subscription().id, projectName, environment)

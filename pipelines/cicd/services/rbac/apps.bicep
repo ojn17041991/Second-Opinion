@@ -1,6 +1,7 @@
 targetScope = 'resourceGroup'
 
 import { getContainerRegistryName, getManagedIdentityName } from '../../../helpers/naming.bicep'
+import { acrPullRoleDefinitionId } from '../../../helpers/constants.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -12,9 +13,6 @@ param projectName string
 
 @description('Name of the service to deploy.')
 param serviceName string
-
-@description('Role definition ID for ACR Pull.')
-var acrPullRoleDefinitionId = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
 
 resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-11-01-preview' existing = {
   name: getContainerRegistryName(subscription().id, projectName, environment)
