@@ -140,8 +140,6 @@ module appConfigurationSettings 'resources/appconfiguration/settings.bicep' = if
   params: {
     environment: environment
     projectName: projectName
-    communicationEndpoint: communication!.outputs.endpoint
-    communicationSenderAddress: communication!.outputs.senderAddress
   }
   dependsOn: [
     appConfiguration
@@ -149,6 +147,7 @@ module appConfigurationSettings 'resources/appconfiguration/settings.bicep' = if
     servicebus
     admin
     deployment
+    communication
   ]
 }
 

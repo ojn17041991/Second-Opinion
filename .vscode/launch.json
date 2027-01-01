@@ -25,7 +25,8 @@
   "compounds": [
     {
       "name": "All Services",
-      "configurations": ["Gateway Api", "Ai Api", "Reporting Worker"]
+      "configurations": ["Gateway Api", "Ai Api", "Reporting Worker"],
+      "preLaunchTask": "Build All"
     }
   ]
 }

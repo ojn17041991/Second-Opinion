@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-import { getContainerRegistryName, getContainerAppName, getContainerName } from '../../../helpers/naming.bicep'
+import { getContainerRegistryServer, getContainerAppName, getContainerName } from '../../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -43,7 +43,7 @@ param appConfigurationEndpoint string
 param tag string
 
 @description('Container registry server FQDN.')
-var containerRegistryServer string = '${getContainerRegistryName(subscription().id, projectName, environment)}.azurecr.io'
+var containerRegistryServer string = getContainerRegistryServer(subscription().id, projectName, environment)
 
 @description('Service name normalized to lowercase.')
 var serviceNameNormalized = toLower(serviceName)

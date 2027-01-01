@@ -84,3 +84,19 @@ func getInternalContainerAppUrl(projectName string, serviceName string, environm
 @export()
 func getContainerName(projectName string, serviceName string) string =>
   '${projectName}-${toLower(serviceName)}-container'
+
+@export()
+func getContainerRegistryServer(subscriptionId string, projectName string, environment string) string =>
+  '${getContainerRegistryName(subscriptionId, projectName, environment)}.azurecr.io'
+
+@export()
+func getServiceRbacDeploymentName(serviceName string) string =>
+  'cicd-rbac-${serviceName}'
+
+@export()
+func getServiceSharedDeploymentName(serviceName string) string =>
+  'cicd-shared-${serviceName}'
+
+@export()
+func getServiceAppsDeploymentName(serviceName string) string =>
+  'cicd-apps-${serviceName}'

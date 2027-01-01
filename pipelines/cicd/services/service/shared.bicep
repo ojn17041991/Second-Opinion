@@ -1,6 +1,7 @@
 targetScope = 'resourceGroup'
 
 import { getKeyVaultName, getAppConfigurationName, getServiceBusName, getCommunicationServiceName } from '../../../helpers/naming.bicep'
+import { keyVaultSecretsUserRoleId, appConfigurationDataReaderRoleId, serviceBusDataSenderRoleId, serviceBusDataReceiverRoleId, communicationEmailServiceOwnerRoleId } from '../../../helpers/constants.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -16,21 +17,6 @@ param principalId string
 @allowed(['api', 'worker'])
 @description('Type of service being deployed.')
 param serviceType string
-
-@description('Role definition ID for Key Vault Secrets User.')
-var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6'
-
-@description('Role definition ID for App Configuration Data Reader.')
-var appConfigurationDataReaderRoleId = '516239f1-63e1-4d78-a4de-a74fb236a071'
-
-@description('Role definition ID for Service Bus Data Sender.')
-var serviceBusDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
-
-@description('Role definition ID for Service Bus Data Receiver.')
-var serviceBusDataReceiverRoleId = '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
-
-@description('Role definition ID for Communication and Email Service Owner.')
-var communicationEmailServiceOwnerRoleId = '09976791-48a7-449e-bb21-39d1a415f350'
 
 resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: getKeyVaultName(subscription().id, projectName, environment)

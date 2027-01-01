@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.48.1.52935",
-      "templateHash": "2904763638508830256"
+      "templateHash": "17012954735045739563"
     }
   },
   "functions": [
@@ -1376,7 +1376,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "11643151735771708530"
+              "templateHash": "5508019992311959362"
             }
           },
           "functions": [
@@ -1551,9 +1551,9 @@
             }
           },
           "variables": {
-            "secretsOfficerRoleId": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7",
             "appConfigurationDataOwnerRoleId": "5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b",
-            "communicationEmailServiceOwnerRoleId": "09976791-48a7-449e-bb21-39d1a415f350"
+            "communicationEmailServiceOwnerRoleId": "09976791-48a7-449e-bb21-39d1a415f350",
+            "secretsOfficerRoleId": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7"
           },
           "resources": {
             "keyVault": {
@@ -1665,7 +1665,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "14048113962917628426"
+              "templateHash": "16085146540154950852"
             }
           },
           "functions": [
@@ -1753,8 +1753,8 @@
             }
           },
           "variables": {
-            "appConfigurationDataOwnerRoleId": "5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b",
-            "deploymentPrincipalId": "[deployer().objectId]"
+            "deploymentPrincipalId": "[deployer().objectId]",
+            "appConfigurationDataOwnerRoleId": "5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b"
           },
           "resources": {
             "appConfiguration": {
@@ -1798,12 +1798,6 @@
           },
           "projectName": {
             "value": "[parameters('projectName')]"
-          },
-          "communicationEndpoint": {
-            "value": "[reference('communication').outputs.endpoint.value]"
-          },
-          "communicationSenderAddress": {
-            "value": "[reference('communication').outputs.senderAddress.value]"
           }
         },
         "template": {
@@ -1814,7 +1808,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.48.1.52935",
-              "templateHash": "13234945822157885903"
+              "templateHash": "6954514497917611620"
             }
           },
           "functions": [
@@ -1856,6 +1850,56 @@
                   "output": {
                     "type": "string",
                     "value": "[format('ac-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getCommunicationServiceName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('acs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
+                  },
+                  "metadata": {
+                    "__bicep_imported_from!": {
+                      "sourceTemplate": "../../../helpers/naming.bicep"
+                    }
+                  }
+                },
+                "getEmailServiceName": {
+                  "parameters": [
+                    {
+                      "type": "string",
+                      "name": "subscriptionId"
+                    },
+                    {
+                      "type": "string",
+                      "name": "projectName"
+                    },
+                    {
+                      "type": "string",
+                      "name": "environment"
+                    }
+                  ],
+                  "output": {
+                    "type": "string",
+                    "value": "[format('ecs-{0}-{1}-{2}', parameters('projectName'), parameters('environment'), _1.getUniqueSuffix(parameters('subscriptionId'), parameters('projectName'), parameters('environment')))]"
                   },
                   "metadata": {
                     "__bicep_imported_from!": {
@@ -1991,22 +2035,9 @@
               "metadata": {
                 "description": "Project name, shortened for resource naming."
               }
-            },
-            "communicationEndpoint": {
-              "type": "string",
-              "metadata": {
-                "description": "Endpoint of the shared Communication Service."
-              }
-            },
-            "communicationSenderAddress": {
-              "type": "string",
-              "metadata": {
-                "description": "Sender address for the shared Communication Service."
-              }
             }
           },
           "variables": {
-            "keyVaultReferenceContentType": "application/vnd.microsoft.appconfig.keyvaultref+json;charset=utf-8",
             "settings": [
               {
                 "key": "Logging:ApplicationInsights:LogLevel:Default",
@@ -2035,7 +2066,7 @@
               },
               {
                 "key": "Agents:Claude:BaseUrl",
-                "value": "https://api.anthropic.com/",
+                "value": "[variables('anthropicBaseUrl')]",
                 "source": "value"
               },
               {
@@ -2055,7 +2086,7 @@
               },
               {
                 "key": "Agents:Gemini:BaseUrl",
-                "value": "https://generativelanguage.googleapis.com/",
+                "value": "[variables('geminiBaseUrl')]",
                 "source": "value"
               },
               {
@@ -2077,18 +2108,13 @@
                 "key": "Agents:TimeoutSeconds",
                 "value": "30",
                 "source": "value"
-              },
-              {
-                "key": "Communication:Email:Endpoint",
-                "value": "[parameters('communicationEndpoint')]",
-                "source": "value"
-              },
-              {
-                "key": "Communication:Email:SenderAddress",
-                "value": "[parameters('communicationSenderAddress')]",
-                "source": "value"
               }
-            ]
+            ],
+            "anthropicBaseUrl": "https://api.anthropic.com/",
+            "azureManagedDomainName": "AzureManagedDomain",
+            "geminiBaseUrl": "https://generativelanguage.googleapis.com/",
+            "keyVaultReferenceContentType": "application/vnd.microsoft.appconfig.keyvaultref+json;charset=utf-8",
+            "senderUsername": "DoNotReply"
           },
           "resources": {
             "keyVault": {
@@ -2096,6 +2122,24 @@
               "type": "Microsoft.KeyVault/vaults",
               "apiVersion": "2023-07-01",
               "name": "[__bicep.getKeyVaultName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "communicationService": {
+              "existing": true,
+              "type": "Microsoft.Communication/communicationServices",
+              "apiVersion": "2023-04-01",
+              "name": "[__bicep.getCommunicationServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "emailService": {
+              "existing": true,
+              "type": "Microsoft.Communication/emailServices",
+              "apiVersion": "2023-04-01",
+              "name": "[__bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment'))]"
+            },
+            "azureManagedDomain": {
+              "existing": true,
+              "type": "Microsoft.Communication/emailServices/domains",
+              "apiVersion": "2023-04-01",
+              "name": "[format('{0}/{1}', __bicep.getEmailServiceName(subscription().id, parameters('projectName'), parameters('environment')), variables('azureManagedDomainName'))]"
             },
             "appConfiguration": {
               "existing": true,
@@ -2117,6 +2161,28 @@
               },
               "dependsOn": [
                 "keyVault"
+              ]
+            },
+            "communicationEndpointKeyValue": {
+              "type": "Microsoft.AppConfiguration/configurationStores/keyValues",
+              "apiVersion": "2024-05-01",
+              "name": "[format('{0}/{1}', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment')), __bicep.getAppConfigurationKeyValueName('Communication:Email:Endpoint'))]",
+              "properties": {
+                "value": "[format('https://{0}', reference('communicationService').hostName)]"
+              },
+              "dependsOn": [
+                "communicationService"
+              ]
+            },
+            "communicationSenderAddressKeyValue": {
+              "type": "Microsoft.AppConfiguration/configurationStores/keyValues",
+              "apiVersion": "2024-05-01",
+              "name": "[format('{0}/{1}', __bicep.getAppConfigurationName(subscription().id, parameters('projectName'), parameters('environment')), __bicep.getAppConfigurationKeyValueName('Communication:Email:SenderAddress'))]",
+              "properties": {
+                "value": "[format('{0}@{1}', variables('senderUsername'), reference('azureManagedDomain').fromSenderDomain)]"
+              },
+              "dependsOn": [
+                "azureManagedDomain"
               ]
             }
           }

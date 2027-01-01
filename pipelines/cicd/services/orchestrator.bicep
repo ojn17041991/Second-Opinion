@@ -1,6 +1,6 @@
 targetScope = 'subscription'
 
-import { getAppsName, getContainerAppEnvironmentName, getApplicationInsightsName, getMonitorName, getSharedName, getAppConfigurationName } from '../../helpers/naming.bicep'
+import { getAppsName, getContainerAppEnvironmentName, getApplicationInsightsName, getMonitorName, getSharedName, getAppConfigurationName, getServiceRbacDeploymentName, getServiceSharedDeploymentName, getServiceAppsDeploymentName } from '../../helpers/naming.bicep'
 
 @allowed(['pre', 'prod'])
 @description('Environment name, used as the name suffix.')
@@ -41,7 +41,7 @@ resource applicationInsights 'Microsoft.Insights/components@2020-02-02' existing
 }
 
 module rbac './rbac/apps.bicep' = [for service in services: {
-  name: 'cicd-rbac-${service.name}'
+  name: getServiceRbacDeploymentName(service.name)
   scope: resourceGroup(getAppsName(projectName, environment))
   params: {
     environment: environment
@@ -51,7 +51,7 @@ module rbac './rbac/apps.bicep' = [for service in services: {
 }]
 
 module shared './service/shared.bicep' = [for (service, i) in services: {
-  name: 'cicd-shared-${service.name}'
+  name: getServiceSharedDeploymentName(service.name)
   scope: resourceGroup(getSharedName(projectName, environment))
   params: {
     environment: environment
@@ -73,7 +73,7 @@ module appConfigurationSettings './service/appconfiguration.bicep' = {
 }
 
 module apps './service/apps.bicep' = [for (service, i) in services: {
-  name: 'cicd-apps-${service.name}'
+  name: getServiceAppsDeploymentName(service.name)
   scope: resourceGroup(getAppsName(projectName, environment))
   params: {
     environment: environment
